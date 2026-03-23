@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- 🔥 PAGE HEADER -->
+<div class="row">
+    <div class="col s12">
+        <h4 style="font-weight:600;">Dashboard</h4>
+        <p class="grey-text">Track your progress and start new tests</p>
+    </div>
+</div>
+
+<!-- 📊 STATS CARDS -->
+<div class="row">
+
+    <!-- Start Test -->
+    <div class="col s12 m4">
+        <div class="card hoverable blue-gradient white-text">
+            <div class="card-content">
+                <i class="material-icons large">play_circle_filled</i>
+                <span class="card-title">Start Test</span>
+                <p>Attempt available exams</p>
+            </div>
+            <div class="card-action">
+                <a href="/tests/" class="white-text">Go to Tests →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="col s12 m4">
+        <div class="card hoverable green-gradient white-text">
+            <div class="card-content">
+                <i class="material-icons large">insights</i>
+                <span class="card-title">Performance</span>
+
+                <h5>Total Tests: {{ total_tests }}</h5>
+                <h5>Avg Score: {{ avg_score }}%</h5>
+            </div>
+            <div class="card-action">
+                <a href="/history/" class="white-text">View History →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Action -->
+    <div class="col s12 m4">
+        <div class="card hoverable purple-gradient white-text center-align">
+            <div class="card-content">
+                <i class="material-icons large">rocket_launch</i>
+                <span class="card-title">Quick Start</span>
+                <p>Jump into your next test instantly</p>
+            </div>
+            <div class="card-action">
+                <a href="/tests/" class="white-text">Start Now →</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 📚 TEST SECTION -->
+<div class="row">
+
+    <!-- LEFT: TEST CARDS -->
+    <div class="col s12 m8">
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">📚 Available Tests</span>
+
+                {% if tests %}
+                    <div class="row">
+
+                        {% for test in tests %}
+                        <div class="col s12 m6">
+                            <div class="card small hoverable">
+
+                                <div class="card-content">
+                                    <span class="card-title">{{ test.title }}</span>
+
+                                    <p class="grey-text">
+                                        {{ test.description|default:"No description available" }}
+                                    </p>
+                                </div>
+
+                                <div class="card-action right-align">
+                                    <a href="{% url 'start_test' test.id %}"
+                                       class="btn green waves-effect waves-light">
+                                        Start
+                                        <i class="material-icons right">play_arrow</i>
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+                    <p>No tests available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: CTA PANEL -->
+    <div class="col s12 m4">
+        <div class="card hoverable center-align">
+            <div class="card-content">
+                <i class="material-icons large blue-text">explore</i>
+
+                <span class="card-title">Explore All Tests</span>
+
+                <p class="grey-text">
+                    Discover more tests and improve your skills.
+                </p>
+
+                <br>
+
+                <a href="/tests/" class="btn-large blue waves-effect waves-light">
+                    All Tests
+                    <i class="material-icons right">arrow_forward</i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🎨 CUSTOM STYLES -->
+<style>
+.blue-gradient {
+    background: linear-gradient(135deg, #42a5f5, #1e88e5);
+}
+.green-gradient {
+    background: linear-gradient(135deg, #66bb6a, #43a047);
+}
+.purple-gradient {
+    background: linear-gradient(135deg, #ab47bc, #8e24aa);
+}
+
+/* Card polish */
+.card.small {
+    border-radius: 12px;
+}
+
+/* Icon spacing */
+.material-icons.large {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+</style>
+
+{% endblock %}

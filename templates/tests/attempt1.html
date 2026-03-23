@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row">
+
+    <!-- LEFT SIDE -->
+    <div class="col s12 m8">
+
+        <div class="card">
+            <div class="card-content">
+
+                <!-- HEADER -->
+                <div class="row">
+                    <div class="col s6">
+                        <h5>Question {{ index }} / {{ total }}</h5>
+                    </div>
+                    <div class="col s6 right-align">
+                        <span class="chip blue white-text">Attempting</span>
+                    </div>
+                </div>
+
+                <!-- QUESTION -->
+                <div class="question-box">
+                    {{ question.content|safe }}
+                </div>
+
+                <form method="POST" id="examForm">
+                    {% csrf_token %}
+
+                    <!-- OPTIONS -->
+                    <div class="options">
+                        {% for opt, text in options %}
+                        <label class="option-card
+                            {% if saved_answer and saved_answer.selected_option == opt %}active-option{% endif %}">
+                            
+                            <input type="radio" name="answer" value="{{ opt }}"
+                            {% if saved_answer and saved_answer.selected_option == opt %}checked{% endif %}/>
+                            
+                            <span><b>{{ opt|upper }}.</b> {{ text }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="row" style="margin-top:20px;">
+
+                        <button name="action" value="prev"
+                            class="btn grey col s3"
+                            {% if index == 1 %}disabled{% endif %}>
+                            ⬅ Prev
+                        </button>
+
+                        <button name="action" value="clear"
+                            class="btn red lighten-1 col s3 offset-s1">
+                            Clear Response
+                        </button>
+
+                        <button name="action" value="review_next"
+                            class="btn orange col s3 offset-s1">
+                            Mark Review & Next
+                        </button>
+
+                    </div>
+
+                    <div class="row">
+
+                        <button name="action" value="next"
+                            class="btn green col s3">
+                            Save & Next ➡
+                        </button>
+
+                        <button type="submit" name="action" value="submit"
+                            class="btn red col s5 offset-s4">
+                            🚨 Submit Test
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="col s12 m4">
+
+        <!-- TIMER -->
+        <div class="card red lighten-2 white-text center-align sticky">
+            <div class="card-content">
+                <h6>Time Left</h6>
+                <h4 id="timer">00:00</h4>
+            </div>
+        </div>
+
+        <!-- PALETTE -->
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">Question Palette</span>
+
+                <div class="palette">
+                    {% for item in palette %}
+                        <a href="?q={{ item.index }}"
+                           class="palette-btn
+                           {% if item.current %}blue
+                           {% elif item.review %}orange
+                           {% elif item.answered %}green
+                           {% else %}grey{% endif %}">
+                           {{ item.number }}
+                        </a>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+
+.question-box {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.option-card {
+    display: block;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.option-card:hover {
+    background: #f1f8ff;
+}
+
+.active-option {
+    border: 2px solid #1e88e5;
+    background: #e3f2fd;
+}
+
+.palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.palette-btn {
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: white;
+    font-size: 12px;
+}
+
+.sticky {
+    position: sticky;
+    top: 20px;
+}
+
+</style>
+
+<!-- ⏱️ SMART TIMER -->
+<script>
+let totalTime = {{ remaining_time }};
+
+function updateTimer() {
+    if (totalTime <= 0) {
+        alert("Time up! Submitting test.");
+
+        // Force submit
+        let form = document.getElementById("examForm");
+
+        let input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "action";
+        input.value = "submit";
+
+        form.appendChild(input);
+        form.submit();
+        return;
+    }
+
+    let min = Math.floor(totalTime / 60);
+    let sec = totalTime % 60;
+
+    document.getElementById("timer").innerText =
+        `${min}:${sec < 10 ? '0'+sec : sec}`;
+
+    totalTime--;
+}
+
+setInterval(updateTimer, 1000);
+updateTimer(); // ✅ run immediately
+</script>
+
+<!-- 🎯 OPTION CLICK -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".option-card").forEach(card => {
+        card.addEventListener("click", function () {
+            document.querySelectorAll(".option-card").forEach(c => c.classList.remove("active-option"));
+            this.classList.add("active-option");
+            this.querySelector("input").checked = true;
+        });
+    });
+});
+</script>
+
+<!-- 🚨 SUBMIT CONFIRM -->
+<script>
+document.getElementById("examForm").addEventListener("submit", function(e) {
+    let action = e.submitter ? e.submitter.value : "";
+
+    if (action === "submit") {
+        if (!confirm("Are you sure you want to submit the test?")) {
+            e.preventDefault();
+        } else {
+            localStorage.removeItem("exam_timer");
+        }
+    }
+});
+</script>
+
+{% endblock %}

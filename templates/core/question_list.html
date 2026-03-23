@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- 🔥 HEADER -->
+<div class="row">
+    <div class="col s12">
+        <h4 style="font-weight:600;">Question Bank</h4>
+        <p class="grey-text">Browse and filter questions</p>
+    </div>
+</div>
+
+<!-- 🔍 FILTER CARD -->
+<div class="card">
+    <div class="card-content">
+
+        <span class="card-title">Filter Questions</span>
+
+        <form method="GET" class="row">
+
+            <div class="input-field col s12 m6">
+                <select name="subject">
+                    <option value="">All Subjects</option>
+                    {% for s in subjects %}
+                        <option value="{{ s.id }}"
+                        {% if request.GET.subject == s.id|stringformat:"s" %}selected{% endif %}>
+                            {{ s.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <label>Select Subject</label>
+            </div>
+
+            <div class="col s12 m3">
+                <button class="btn blue waves-effect waves-light" style="margin-top:20px;">
+                    <i class="material-icons left">filter_list</i>
+                    Apply
+                </button>
+            </div>
+
+            <div class="col s12 m3">
+                <a href="?" class="btn grey waves-effect" style="margin-top:20px;">
+                    Reset
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- 📊 TABLE CARD -->
+<div class="card">
+    <div class="card-content">
+
+        <span class="card-title">📚 Questions</span>
+
+        {% if questions %}
+
+        <table class="highlight responsive-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Subject</th>
+                    <th>Question</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td><b>#{{ q.id }}</b></td>
+
+                    <td>
+                        <span class="chip blue white-text">
+                            {{ q.subject.name }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="question-preview">
+                            {{ q.content|safe }}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <!-- 🚫 EMPTY STATE -->
+        <div class="center-align" style="padding:40px;">
+            <i class="material-icons large grey-text">help_outline</i>
+            <p class="grey-text">No questions found.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+.card {
+    border-radius: 16px;
+}
+
+/* Question preview */
+.question-preview {
+    max-height: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+}
+
+/* Table hover */
+table.highlight tbody tr:hover {
+    background-color: #f1f8ff;
+}
+</style>
+
+<!-- INIT MATERIALIZE -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var elems = document.querySelectorAll('select');
+    M.FormSelect.init(elems);
+});
+</script>
+
+{% endblock %}

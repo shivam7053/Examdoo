@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container">
+
+    <h4 class="center-align">📊 Test Result</h4>
+
+    <!-- SUMMARY -->
+    <div class="card">
+        <div class="card-content">
+
+            <h5>Score: {{ score }} / {{ total }}</h5>
+
+            <p>✅ Correct: {{ score }}</p>
+            <p>❌ Incorrect: {{ incorrect }}</p>
+            <p>⚪ Unattempted: {{ unattempted }}</p>
+            <p>📊 Accuracy: {{ accuracy }}%</p>
+
+        </div>
+    </div>
+
+    <!-- SUBJECT ANALYSIS -->
+    <div class="card">
+        <div class="card-content">
+
+            <span class="card-title">📘 Subject Analysis</span>
+
+            <table class="striped">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Total</th>
+                        <th>Correct</th>
+                        <th>Incorrect</th>
+                        <th>Accuracy</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for subject, data in subject_stats.items %}
+                    <tr>
+                        <td>{{ subject }}</td>
+                        <td>{{ data.total }}</td>
+                        <td>{{ data.correct }}</td>
+                        <td>{{ data.incorrect }}</td>
+                        <td>
+                            {% widthratio data.correct data.total 100 %}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+    <!-- WEAK TOPICS -->
+    <div class="card red lighten-4">
+        <div class="card-content">
+            <span class="card-title">⚠️ Weak Topics</span>
+
+            {% if weak_topics %}
+                <ul>
+                    {% for topic in weak_topics %}
+                        <li>{{ topic }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>None 🎉</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- STRONG TOPICS -->
+    <div class="card green lighten-4">
+        <div class="card-content">
+            <span class="card-title">💪 Strong Topics</span>
+
+            {% if strong_topics %}
+                <ul>
+                    {% for topic in strong_topics %}
+                        <li>{{ topic }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Keep practicing 👍</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BACK -->
+    <div class="center-align">
+        <a href="{% url 'test_list' %}" class="btn blue">
+            🔁 Back to Tests
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

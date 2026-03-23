@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="hist-wrap">
+
+    <!-- Header -->
+    <div class="hist-header">
+        <div>
+            <h4 class="hist-title">Test History</h4>
+            <p class="hist-sub">Track your past performance and progress</p>
+        </div>
+        <a href="{% url 'test_list' %}" class="btn btn-primary">+ Start New Test</a>
+    </div>
+
+    {% if attempts %}
+
+    <!-- Summary chips -->
+    <div class="summary-strip">
+        <div class="sum-chip">
+            <span class="sum-val">{{ attempts|length }}</span>
+            <span class="sum-lbl">Total Attempts</span>
+        </div>
+        {% with attempts.0 as latest %}
+        <div class="sum-chip">
+            {% widthratio latest.score latest.test.total_questions 100 as lp %}
+            <span class="sum-val
+                {% if lp >= 75 %}green-text
+                {% elif lp >= 50 %}orange-text
+                {% else %}red-text{% endif %}">
+                {{ lp }}%
+            </span>
+            <span class="sum-lbl">Latest Score</span>
+        </div>
+        {% endwith %}
+    </div>
+
+    <!-- History table -->
+    <div class="hist-card">
+        <table class="hist-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Test Name</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in attempts %}
+                {% if a.test.total_questions > 0 %}
+                {% widthratio a.score a.test.total_questions 100 as percentage %}
+                {% else %}
+                {% with percentage=0 %}{% endwith %}
+                {% endif %}
+
+                <tr>
+                    <td class="row-num">{{ forloop.counter }}</td>
+
+                    <td>
+                        <span class="test-name">{{ a.test.title }}</span>
+                    </td>
+
+                    <td>
+                        <span class="score-pill">
+                            {{ a.score }} / {{ a.test.total_questions }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="pct-bar-wrap">
+                            <div class="pct-bar
+                                {% if percentage >= 75 %}bar-green
+                                {% elif percentage >= 50 %}bar-orange
+                                {% else %}bar-red{% endif %}"
+                                style="width: {{ percentage }}%">
+                            </div>
+                        </div>
+                        <span class="pct-label
+                            {% if percentage >= 75 %}green-text
+                            {% elif percentage >= 50 %}orange-text
+                            {% else %}red-text{% endif %}">
+                            {{ percentage }}%
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if percentage >= 75 %}
+                            <span class="status-badge badge-excellent">Excellent</span>
+                        {% elif percentage >= 50 %}
+                            <span class="status-badge badge-average">Average</span>
+                        {% else %}
+                            <span class="status-badge badge-poor">Needs Work</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="date-cell">{{ a.started_at|date:"d M Y" }}<br>
+                        <span class="time-sub">{{ a.started_at|date:"h:i A" }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <!-- Empty state -->
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h5>No attempts yet</h5>
+        <p>Take your first test to see your history here.</p>
+        <a href="{% url 'test_list' %}" class="btn btn-primary">Browse Tests</a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<style>
+/* ── Wrapper ─────────────────────────────── */
+.hist-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 0 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ── Header ──────────────────────────────── */
+.hist-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+}
+.hist-title { font-size: 26px; font-weight: 700; color: #212121; margin: 0 0 4px; }
+.hist-sub   { color: #90a4ae; font-size: 14px; margin: 0; }
+
+/* ── Summary strip ───────────────────────── */
+.summary-strip { display: flex; gap: 14px; }
+.sum-chip {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    padding: 14px 22px;
+    text-align: center;
+    min-width: 110px;
+}
+.sum-val { display: block; font-size: 24px; font-weight: 700; }
+.sum-lbl { display: block; font-size: 11px; color: #90a4ae; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+
+/* ── History card / table ────────────────── */
+.hist-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    overflow: hidden;
+}
+
+.hist-table { width: 100%; border-collapse: collapse; }
+.hist-table thead tr { background: #f5f7fa; }
+.hist-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: #78909c;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.hist-table tbody tr {
+    border-bottom: 1px solid #f9f9f9;
+    transition: background .15s;
+}
+.hist-table tbody tr:last-child { border-bottom: none; }
+.hist-table tbody tr:hover { background: #f8fbff; }
+.hist-table td { padding: 14px 16px; vertical-align: middle; font-size: 14px; color: #424242; }
+
+.row-num   { color: #bdbdbd; font-size: 13px; width: 32px; }
+.test-name { font-weight: 600; color: #212121; }
+.score-pill {
+    display: inline-block;
+    background: #e8eaf6;
+    color: #3949ab;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Progress bar in table */
+.pct-bar-wrap {
+    height: 6px; background: #f0f0f0; border-radius: 3px;
+    overflow: hidden; margin-bottom: 4px; width: 80px;
+}
+.pct-bar { height: 100%; border-radius: 3px; }
+.bar-green  { background: #43a047; }
+.bar-orange { background: #fb8c00; }
+.bar-red    { background: #e53935; }
+.pct-label  { font-size: 12px; font-weight: 600; }
+
+/* Status badges */
+.status-badge {
+    font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    display: inline-block;
+}
+.badge-excellent { background: #e8f5e9; color: #2e7d32; }
+.badge-average   { background: #fff3e0; color: #e65100; }
+.badge-poor      { background: #ffebee; color: #c62828; }
+
+.date-cell { font-size: 13px; }
+.time-sub  { color: #90a4ae; font-size: 12px; }
+
+/* ── Empty state ─────────────────────────── */
+.empty-state {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.07);
+    padding: 60px 20px;
+    text-align: center;
+}
+.empty-icon { font-size: 48px; margin-bottom: 16px; }
+.empty-state h5 { font-size: 20px; font-weight: 600; color: #424242; margin: 0 0 8px; }
+.empty-state p  { color: #90a4ae; font-size: 14px; margin: 0 0 20px; }
+
+/* ── Buttons ─────────────────────────────── */
+.btn {
+    padding: 10px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; display: inline-flex; align-items: center;
+    border: none; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary      { background: #1565c0; color: #fff; }
+.btn-primary:hover{ background: #0d47a1; color: #fff; }
+
+/* ── Responsive ──────────────────────────── */
+@media (max-width: 600px) {
+    .hist-table th:nth-child(1),
+    .hist-table td:nth-child(1) { display: none; }
+    .pct-bar-wrap { width: 50px; }
+}
+</style>
+
+{% endblock %}

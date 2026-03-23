@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Portal</title>
+
+    <!-- Responsive -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Materialize CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+
+    <!-- Google Font (Modern UI) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <!-- Custom Style -->
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #eef2f3, #ffffff);
+        }
+
+        main {
+            flex: 1 0 auto;
+        }
+
+        /* Navbar */
+        nav {
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+
+        .brand-logo {
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Cards */
+        .card {
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Buttons */
+        .btn {
+            border-radius: 30px;
+            padding: 0 20px;
+            text-transform: none;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #0d47a1, #002171);
+            padding: 20px 0;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile menu */
+        .sidenav {
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Page spacing */
+        .page-container {
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 🔥 NAVBAR -->
+<nav>
+    <div class="nav-wrapper container">
+        <a href="/" class="brand-logo">ExamPortal</a>
+
+        <!-- Mobile menu trigger -->
+        <a href="#" data-target="mobile-menu" class="sidenav-trigger">
+            <i class="material-icons">menu</i>
+        </a>
+
+        <!-- Desktop Menu -->
+        <ul class="right hide-on-med-and-down">
+            {% if user.is_authenticated %}
+                <li><a><i class="material-icons left">person</i>{{ user.username }}</a></li>
+                <li><a href="/accounts/logout/"><i class="material-icons left">logout</i>Logout</a></li>
+            {% else %}
+                <li><a href="/accounts/login/"><i class="material-icons left">login</i>Login</a></li>
+                <li><a href="/accounts/register/" class="btn white blue-text text-darken-3">Register</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<!-- 📱 MOBILE SIDENAV -->
+<ul class="sidenav" id="mobile-menu">
+    {% if user.is_authenticated %}
+        <li><a><i class="material-icons">person</i>{{ user.username }}</a></li>
+        <li><a href="/accounts/logout/"><i class="material-icons">logout</i>Logout</a></li>
+    {% else %}
+        <li><a href="/accounts/login/"><i class="material-icons">login</i>Login</a></li>
+        <li><a href="/accounts/register/"><i class="material-icons">person_add</i>Register</a></li>
+    {% endif %}
+</ul>
+
+<!-- 🧠 MAIN -->
+<main>
+    <div class="container page-container">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<!-- 🔻 FOOTER -->
+<footer class="page-footer">
+    <div class="container center-align white-text">
+        <h6 style="font-weight:500;">Exam Portal</h6>
+        <p>Smart Testing Platform for Modern Learning</p>
+
+        <p>
+            <a href="/" class="white-text">Home</a> |
+            <a href="/accounts/login/" class="white-text">Login</a> |
+            <a href="/accounts/register/" class="white-text">Register</a>
+        </p>
+
+        <p style="margin-top:10px; font-size: 13px;">
+            © 2026 | Built with ❤️ using Django
+        </p>
+    </div>
+</footer>
+
+<!-- JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Sidenav
+    var elems = document.querySelectorAll('.sidenav');
+    M.Sidenav.init(elems);
+
+    // KaTeX render
+    renderMathInElement(document.body, {
+        delimiters: [
+            {left: "\\(", right: "\\)", display: false},
+            {left: "$$", right: "$$", display: true}
+        ]
+    });
+});
+</script>
+
+</body>
+</html>

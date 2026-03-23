@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- 🔥 HEADER -->
+<div class="row">
+    <div class="col s12">
+        <h4 style="font-weight:600;">Admin Panel</h4>
+        <p class="grey-text">Manage subjects, questions and tests</p>
+    </div>
+</div>
+
+<!-- 🎯 ACTION CARDS -->
+<div class="row">
+
+    <!-- ADD SUBJECT -->
+    <div class="col s12 m4">
+        <div class="card hoverable admin-card blue-gradient white-text">
+            <div class="card-content center-align">
+                <i class="material-icons large">library_books</i>
+                <span class="card-title">Add Subject</span>
+                <p>Create new subjects</p>
+            </div>
+            <div class="card-action center-align">
+                <a href="/add-subject/" class="btn white blue-text text-darken-3">
+                    Go
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD QUESTION -->
+    <div class="col s12 m4">
+        <div class="card hoverable admin-card green-gradient white-text">
+            <div class="card-content center-align">
+                <i class="material-icons large">quiz</i>
+                <span class="card-title">Add Question</span>
+                <p>Create MCQ questions</p>
+            </div>
+            <div class="card-action center-align">
+                <a href="/add-question/" class="btn white green-text text-darken-3">
+                    Go
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW QUESTIONS -->
+    <div class="col s12 m4">
+        <div class="card hoverable admin-card orange-gradient white-text">
+            <div class="card-content center-align">
+                <i class="material-icons large">visibility</i>
+                <span class="card-title">View Questions</span>
+                <p>Browse and manage questions</p>
+            </div>
+            <div class="card-action center-align">
+                <a href="/questions/" class="btn white orange-text text-darken-3">
+                    Go
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+.admin-card {
+    border-radius: 16px;
+    transition: 0.3s;
+}
+
+.admin-card:hover {
+    transform: translateY(-6px);
+}
+
+/* Gradients */
+.blue-gradient {
+    background: linear-gradient(135deg, #42a5f5, #1e88e5);
+}
+.green-gradient {
+    background: linear-gradient(135deg, #66bb6a, #43a047);
+}
+.orange-gradient {
+    background: linear-gradient(135deg, #ffa726, #fb8c00);
+}
+
+/* Icons */
+.material-icons.large {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+</style>
+
+{% endblock %}

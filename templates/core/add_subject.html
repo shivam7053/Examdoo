@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- 🔥 HEADER -->
+    <div class="row">
+        <div class="col s12">
+            <h4 style="font-weight:600;">Add Subject</h4>
+            <p class="grey-text">Create a new subject for tests</p>
+        </div>
+    </div>
+
+    <!-- 💎 FORM CARD -->
+    <div class="row">
+        <div class="col s12 m6 offset-m3">
+            <div class="card">
+
+                <div class="card-content">
+
+                    <span class="card-title">📘 Subject Details</span>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- SUBJECT NAME -->
+                        <div class="input-field">
+                            <i class="material-icons prefix">book</i>
+                            <input name="name" id="name" required>
+                            <label for="name">Subject Name</label>
+                        </div>
+
+                        <!-- SUBJECT CODE -->
+                        <div class="input-field">
+                            <i class="material-icons prefix">code</i>
+                            <input name="code" id="code" required>
+                            <label for="code">Subject Code (e.g. SCI001)</label>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="center-align" style="margin-top: 20px;">
+                            <button class="btn blue waves-effect waves-light">
+                                <i class="material-icons left">add</i>
+                                Add Subject
+                            </button>
+
+                            <a href="/admin-panel/" class="btn grey waves-effect" style="margin-left:10px;">
+                                Back
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+.card {
+    border-radius: 16px;
+}
+
+.input-field input:focus + label {
+    color: #1e88e5 !important;
+}
+
+.input-field input:focus {
+    border-bottom: 2px solid #1e88e5 !important;
+    box-shadow: none !important;
+}
+</style>
+
+{% endblock %}

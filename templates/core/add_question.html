@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- 🔥 HEADER -->
+    <div class="row">
+        <div class="col s12">
+            <h4 style="font-weight:600;">Add Question</h4>
+            <p class="grey-text">Create a multiple-choice question</p>
+        </div>
+    </div>
+
+    <!-- 💎 FORM CARD -->
+    <div class="row">
+        <div class="col s12 m8 offset-m2">
+            <div class="card">
+
+                <div class="card-content">
+
+                    <span class="card-title">📝 Question Details</span>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- SUBJECT -->
+                        <div class="input-field">
+                            <i class="material-icons prefix">book</i>
+                            <select name="subject" required>
+                                <option value="" disabled selected>Choose Subject</option>
+                                {% for s in subjects %}
+                                    <option value="{{ s.id }}">{{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <label>Subject</label>
+                        </div>
+
+                        <!-- QUESTION -->
+                        <div class="input-field">
+                            <i class="material-icons prefix">help</i>
+                            <textarea name="content" id="content" class="materialize-textarea" required></textarea>
+                            <label for="content">Question (LaTeX supported)</label>
+                        </div>
+
+                        <hr>
+
+                        <!-- OPTIONS -->
+                        <h6 style="margin-top:20px;">Options</h6>
+
+                        <div class="input-field">
+                            <input name="a" id="a" required>
+                            <label for="a">Option A</label>
+                        </div>
+
+                        <div class="input-field">
+                            <input name="b" id="b" required>
+                            <label for="b">Option B</label>
+                        </div>
+
+                        <div class="input-field">
+                            <input name="c" id="c" required>
+                            <label for="c">Option C</label>
+                        </div>
+
+                        <div class="input-field">
+                            <input name="d" id="d" required>
+                            <label for="d">Option D</label>
+                        </div>
+
+                        <!-- ✅ CORRECT ANSWER (RADIO - BEST UX) -->
+                        <h6 style="margin-top:20px;">Correct Answer</h6>
+
+                        <p>
+                            <label>
+                                <input name="correct" type="radio" value="a" required />
+                                <span>Option A</span>
+                            </label>
+                        </p>
+
+                        <p>
+                            <label>
+                                <input name="correct" type="radio" value="b" />
+                                <span>Option B</span>
+                            </label>
+                        </p>
+
+                        <p>
+                            <label>
+                                <input name="correct" type="radio" value="c" />
+                                <span>Option C</span>
+                            </label>
+                        </p>
+
+                        <p>
+                            <label>
+                                <input name="correct" type="radio" value="d" />
+                                <span>Option D</span>
+                            </label>
+                        </p>
+
+                        <hr>
+
+                        <!-- DIFFICULTY -->
+                        <div class="input-field">
+                            <i class="material-icons prefix">trending_up</i>
+                            <select name="difficulty" required>
+                                <option value="" disabled selected>Select Difficulty</option>
+                                <option value="easy">Easy 🟢</option>
+                                <option value="medium">Medium 🟡</option>
+                                <option value="hard">Hard 🔴</option>
+                            </select>
+                            <label>Difficulty</label>
+                        </div>
+
+                        <!-- BUTTONS -->
+                        <div class="center-align" style="margin-top: 25px;">
+                            <button class="btn green waves-effect waves-light">
+                                <i class="material-icons left">save</i>
+                                Save Question
+                            </button>
+
+                            <a href="/admin-panel/" class="btn grey waves-effect" style="margin-left:10px;">
+                                Back
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+.card {
+    border-radius: 16px;
+}
+
+textarea {
+    min-height: 120px;
+}
+
+hr {
+    margin: 25px 0;
+    border: none;
+    border-top: 1px solid #eee;
+}
+</style>
+
+<!-- INIT MATERIALIZE -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var elems = document.querySelectorAll('select');
+    M.FormSelect.init(elems);
+});
+</script>
+
+{% endblock %}

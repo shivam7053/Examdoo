@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · ExamPortal{% endblock %}
+
+{% block content %}
+
+<!-- ════════════════════════════════════════
+     PAGE HEADER
+════════════════════════════════════════ -->
+<div style="margin-bottom:28px;">
+    <h4 style="font-size:26px;font-weight:700;color:var(--text-900);margin:0 0 4px;">
+        Welcome back, {{ user.username }} 👋
+    </h4>
+    <p style="font-size:14px;color:var(--text-500);margin:0;">
+        Here's your exam dashboard — pick up where you left off.
+    </p>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     STATS ROW
+════════════════════════════════════════ -->
+<div class="row" style="margin-bottom:8px;">
+
+    <!-- Start Test -->
+    <div class="col s12 m4">
+        <div class="stat-hero-card" style="background:linear-gradient(135deg,#185FA5,#042C53);">
+            <div class="shc-icon">
+                <!-- quiz / exam icon (inline SVG — works without font) -->
+                <svg viewBox="0 0 24 24" fill="white" width="28" height="28">
+                    <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+                </svg>
+            </div>
+            <div class="shc-body">
+                <div class="shc-label">Available Tests</div>
+                <div class="shc-val">{{ tests|length }}</div>
+            </div>
+            <a href="{% url 'test_list' %}" class="shc-cta">
+                Browse →
+            </a>
+        </div>
+    </div>
+
+    <!-- Total attempts -->
+    <div class="col s12 m4">
+        <div class="stat-hero-card" style="background:linear-gradient(135deg,#059669,#064e3b);">
+            <div class="shc-icon">
+                <svg viewBox="0 0 24 24" fill="white" width="28" height="28">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/>
+                </svg>
+            </div>
+            <div class="shc-body">
+                <div class="shc-label">Tests Attempted</div>
+                <div class="shc-val">{{ total_tests|default:"0" }}</div>
+            </div>
+            <a href="{% url 'test_history' %}" class="shc-cta">
+                History →
+            </a>
+        </div>
+    </div>
+
+    <!-- Avg score -->
+    <div class="col s12 m4">
+        <div class="stat-hero-card" style="background:linear-gradient(135deg,#854F0B,#412402);">
+            <div class="shc-icon">
+                <svg viewBox="0 0 24 24" fill="white" width="28" height="28">
+                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+                </svg>
+            </div>
+            <div class="shc-body">
+                <div class="shc-label">Avg Score</div>
+                <div class="shc-val">{{ avg_score|default:"—" }}{% if avg_score %}<span style="font-size:16px;font-weight:500;">%</span>{% endif %}</div>
+            </div>
+            <a href="{% url 'test_history' %}" class="shc-cta">
+                Details →
+            </a>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MAIN SECTION
+════════════════════════════════════════ -->
+<div class="row">
+
+    <!-- LEFT: Available Test Cards -->
+    <div class="col s12 m8">
+        <div class="card" style="margin-bottom:0;">
+            <div class="card-content">
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <div>
+                        <span class="card-title" style="margin-bottom:2px !important;">Available Tests</span>
+                        <p style="font-size:13px;color:var(--text-500);margin:0;">
+                            {{ tests|length }} test{{ tests|length|pluralize }} ready
+                        </p>
+                    </div>
+                    <a href="{% url 'test_list' %}" class="btn blue" style="height:36px;line-height:36px;padding:0 16px;">
+                        <i class="material-icons" style="font-size:15px;">add</i>All Tests
+                    </a>
+                </div>
+
+                {% if tests %}
+                <div class="row" style="margin-bottom:0;">
+                    {% for test in tests %}
+                    <div class="col s12 m6" style="margin-bottom:0;">
+                        <div class="test-card hoverable">
+
+                            <!-- Test header -->
+                            <div class="tc-header">
+                                <div class="tc-icon">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+                                    </svg>
+                                </div>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="tc-title">{{ test.title }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Meta -->
+                            <p class="tc-desc">
+                                {{ test.description|default:"No description available." }}
+                            </p>
+
+                            <!-- Tags row -->
+                            <div class="tc-meta">
+                                <span class="tc-tag">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                                    {{ test.total_questions }} Qs
+                                </span>
+                                <span class="tc-tag">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+                                    {{ test.duration }} min
+                                </span>
+                            </div>
+
+                            <!-- Action -->
+                            <div class="tc-footer">
+                                <a href="{% url 'start_test' test.id %}" class="btn green tc-btn">
+                                    <svg viewBox="0 0 24 24" fill="white" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>
+                                    Start Test
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+                <div style="text-align:center;padding:48px 20px;">
+                    <div style="width:64px;height:64px;background:var(--brand-50);border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                        <svg viewBox="0 0 24 24" fill="var(--brand-500)" width="28" height="28">
+                            <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/>
+                        </svg>
+                    </div>
+                    <p style="color:var(--text-500);font-size:14px;margin:0;">No tests available yet. Check back soon.</p>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Quick actions + tips -->
+    <div class="col s12 m4">
+
+        <!-- Quick start -->
+        <div class="card hoverable" style="margin-bottom:16px;">
+            <div class="card-content" style="text-align:center;padding:28px 20px !important;">
+                <div style="width:56px;height:56px;background:var(--brand-50);border-radius:14px;
+                            display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                    <svg viewBox="0 0 24 24" fill="var(--brand-600)" width="26" height="26">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
+                    </svg>
+                </div>
+                <div style="font-size:16px;font-weight:600;color:var(--text-900);margin-bottom:6px;">Quick Start</div>
+                <p style="font-size:13px;color:var(--text-500);margin-bottom:18px;">
+                    Jump into your next test and track your progress instantly.
+                </p>
+                {% if tests %}
+                <a href="{% url 'start_test' tests.0.id %}" class="btn blue" style="width:100%;justify-content:center;">
+                    <svg viewBox="0 0 24 24" fill="white" width="15" height="15"><path d="M8 5v14l11-7z"/></svg>
+                    Start Latest Test
+                </a>
+                {% else %}
+                <span style="font-size:13px;color:var(--text-300);">No tests available</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Performance card -->
+        <div class="card" style="margin-bottom:16px;">
+            <div class="card-content" style="padding:20px 22px !important;">
+                <div style="font-size:14px;font-weight:600;color:var(--text-900);margin-bottom:14px;
+                            display:flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" fill="var(--brand-600)" width="16" height="16">
+                        <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                    </svg>
+                    Your Performance
+                </div>
+
+                <div class="perf-row">
+                    <span class="perf-label">Tests taken</span>
+                    <span class="perf-val">{{ total_tests|default:"0" }}</span>
+                </div>
+                <div class="perf-row">
+                    <span class="perf-label">Average score</span>
+                    <span class="perf-val
+                        {% if avg_score >= 75 %}green-text
+                        {% elif avg_score >= 50 %}orange-text
+                        {% else %}grey-text{% endif %}">
+                        {{ avg_score|default:"N/A" }}{% if avg_score %}%{% endif %}
+                    </span>
+                </div>
+
+                <a href="{% url 'test_history' %}" style="display:flex;align-items:center;gap:4px;
+                    font-size:13px;font-weight:600;color:var(--brand-600);margin-top:14px;text-decoration:none;">
+                    Full history
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Tip card -->
+        <div class="card" style="background:var(--brand-50)!important;border-color:var(--brand-100)!important;">
+            <div class="card-content" style="padding:16px 18px !important;">
+                <div style="font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+                            color:var(--brand-700);margin-bottom:8px;">Tip</div>
+                <p style="font-size:13px;color:var(--brand-800);line-height:1.6;margin:0;">
+                    Use <strong>Mark &amp; Review</strong> during a test to flag questions and revisit them before submitting.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     STYLES (scoped to this page)
+════════════════════════════════════════ -->
+<style>
+/* ── Stat hero cards ─────────────────────── */
+.stat-hero-card {
+    border-radius: var(--radius-lg);
+    padding: 22px 20px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: transform .25s, box-shadow .25s;
+}
+.stat-hero-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+.shc-icon {
+    width: 52px; height: 52px;
+    background: rgba(255,255,255,.15);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.shc-body { flex: 1; }
+.shc-label { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.7); margin-bottom: 2px; }
+.shc-val   { font-size: 28px; font-weight: 700; color: #fff; line-height: 1; }
+.shc-cta {
+    font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,.8);
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    text-decoration: none;
+    transition: background .2s, color .2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.shc-cta:hover { background: rgba(255,255,255,.22); color: #fff; }
+
+/* ── Test cards ──────────────────────────── */
+.test-card {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    background: var(--surface-0);
+    padding: 16px;
+    margin-bottom: 14px;
+    transition: box-shadow .2s, transform .2s, border-color .2s;
+    cursor: default;
+}
+.test-card.hoverable:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    border-color: var(--brand-100);
+}
+.tc-header {
+    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px;
+}
+.tc-icon {
+    width: 34px; height: 34px;
+    background: var(--brand-50);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--brand-600);
+}
+.tc-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-900);
+    line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tc-desc {
+    font-size: 12.5px;
+    color: var(--text-500);
+    line-height: 1.55;
+    margin: 0 0 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.tc-meta { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tc-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 600;
+    color: var(--text-500);
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 3px 8px;
+}
+.tc-footer { display: flex; justify-content: flex-end; }
+.tc-btn {
+    height: 34px !important; line-height: 34px !important;
+    padding: 0 14px !important; font-size: 13px !important;
+    background: #059669 !important;
+    display: inline-flex !important; align-items: center; gap: 5px;
+}
+.tc-btn:hover { background: #047857 !important; }
+
+/* ── Performance rows ────────────────────── */
+.perf-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 13px;
+}
+.perf-row:last-of-type { border-bottom: none; }
+.perf-label { color: var(--text-500); }
+.perf-val   { font-weight: 600; color: var(--text-900); }
+</style>
+
+{% endblock %}

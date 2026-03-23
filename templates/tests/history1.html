@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- 🔥 HEADER -->
+<div class="row">
+    <div class="col s12">
+        <h4 style="font-weight:600;">Test History</h4>
+        <p class="grey-text">Track your past performance</p>
+    </div>
+</div>
+
+<!-- 📊 CARD WRAPPER -->
+<div class="card">
+    <div class="card-content">
+
+        <span class="card-title">📈 Your Attempts</span>
+
+        {% if attempts %}
+
+        <table class="highlight responsive-table centered">
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in attempts %}
+
+                {% widthratio a.score a.test.total_questions 100 as percentage %}
+
+                <tr>
+                    <td><b>{{ a.test.title }}</b></td>
+
+                    <td>
+                        {{ a.score }} / {{ a.test.total_questions }}
+                    </td>
+
+                    <td>
+                        <span class="blue-text">
+                            {{ percentage }}%
+                        </span>
+                    </td>
+
+                    <!-- 🎯 STATUS -->
+                    <td>
+                        {% if percentage >= 75 %}
+                            <span class="green-text">Excellent</span>
+                        {% elif percentage >= 50 %}
+                            <span class="orange-text">Average</span>
+                        {% else %}
+                            <span class="red-text">Needs Improvement</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- 📅 DATE -->
+                    <td>
+                        {{ a.started_at|date:"d M Y, h:i A" }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <!-- 🚫 EMPTY STATE -->
+        <div class="center-align" style="padding: 40px;">
+            <i class="material-icons large grey-text">assignment</i>
+            <p class="grey-text">No test attempts yet.</p>
+
+            <a href="/tests/" class="btn blue">
+                Start Your First Test
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+.card {
+    border-radius: 16px;
+}
+
+/* Table polish */
+table.highlight tbody tr:hover {
+    background-color: #f1f8ff;
+}
+</style>
+
+{% endblock %}
