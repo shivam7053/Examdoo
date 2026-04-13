@@ -1,0 +1,456 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Upload · ExamPortal{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;margin:0 auto;">
+
+    <!-- Header -->
+    <div style="margin-bottom:28px;">
+        <div style="margin-bottom:8px;">
+            <a href="{% url 'uploader:job_list' %}"
+               style="font-size:13px;color:var(--text-500);text-decoration:none;
+                      display:inline-flex;align-items:center;gap:4px;">
+                <i class="material-icons" style="font-size:15px;">arrow_back</i>
+                Upload History
+            </a>
+        </div>
+        <h4 style="font-size:24px;font-weight:700;color:var(--text-900);margin:0 0 4px;">
+            Bulk Upload Questions
+        </h4>
+        <p style="font-size:14px;color:var(--text-500);margin:0;">
+            Upload a PDF or DOCX — questions will be extracted automatically.
+            You can review and edit before importing.
+        </p>
+    </div>
+
+    <!-- How it works -->
+    <div class="card" style="margin-bottom:20px;
+                              background:var(--brand-50)!important;
+                              border-color:var(--brand-100)!important;">
+        <div class="card-content" style="padding:14px 18px!important;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.6px;
+                        text-transform:uppercase;color:var(--brand-700);margin-bottom:10px;">
+                How it works
+            </div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+                <div class="hw-step"><span class="hw-num">1</span><span class="hw-text">Upload PDF or DOCX</span></div>
+                <span class="hw-arrow">→</span>
+                <div class="hw-step"><span class="hw-num">2</span><span class="hw-text">Automatic extraction</span></div>
+                <span class="hw-arrow">→</span>
+                <div class="hw-step"><span class="hw-num">3</span><span class="hw-text">Review &amp; edit</span></div>
+                <span class="hw-arrow">→</span>
+                <div class="hw-step"><span class="hw-num">4</span><span class="hw-text">Test goes live!</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form Card -->
+    <div class="card">
+        <div class="card-content">
+            <form method="POST" enctype="multipart/form-data" id="uploadForm"
+                  novalidate>
+                {% csrf_token %}
+
+                <!-- ── File drop zone ──────────────────────── -->
+                <div class="drop-zone" id="dropZone">
+                    <div class="dz-icon">
+                        <i class="material-icons"
+                           style="font-size:40px;color:var(--brand-500);">upload_file</i>
+                    </div>
+                    <div class="dz-title">Drop your file here</div>
+                    <div class="dz-sub">
+                        or <label for="docInput" class="dz-browse">browse</label>
+                    </div>
+                    <div class="dz-hint">PDF · DOCX · DOC &nbsp;·&nbsp; Max 20 MB</div>
+                    <input type="file" name="document" id="docInput"
+                           accept=".pdf,.docx,.doc" style="display:none;">
+                </div>
+
+                <!-- File preview -->
+                <div id="filePreview" class="file-preview" style="display:none;">
+                    <i class="material-icons" style="font-size:20px;color:var(--brand-600);">
+                        description
+                    </i>
+                    <div style="flex:1;">
+                        <div class="fp-name" id="fpName"></div>
+                        <div class="fp-size" id="fpSize"></div>
+                    </div>
+                    <button type="button" onclick="clearFile()" class="fp-remove"
+                            title="Remove file">
+                        <i class="material-icons" style="font-size:18px;">close</i>
+                    </button>
+                </div>
+                <div id="fileError" class="field-error" style="display:none;">
+                    Please select a PDF or DOCX file.
+                </div>
+
+                <div style="height:22px;"></div>
+
+                <!-- ── Test Details ───────────────────────── -->
+                <div class="section-label">Test Details</div>
+
+                <div class="field-row">
+                    <!-- Title -->
+                    <div class="field-group" style="flex:2;">
+                        <label class="field-label" for="testTitle">Test Title *</label>
+                        <input type="text" id="testTitle" name="test_title"
+                               class="field-input"
+                               placeholder="e.g. Physics Chapter 5 Mock Test"
+                               value="{{ form_data.test_title|default:'' }}">
+                        <div id="titleError" class="field-error" style="display:none;">
+                            Test title is required.
+                        </div>
+                    </div>
+                    <!-- Duration -->
+                    <div class="field-group" style="flex:1;">
+                        <label class="field-label" for="testDuration">
+                            Duration (minutes) *
+                        </label>
+                        <input type="number" id="testDuration" name="test_duration"
+                               class="field-input" min="1" max="300"
+                               value="{{ form_data.test_duration|default:'60' }}">
+                    </div>
+                </div>
+
+                <!-- Subject -->
+                <div class="field-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                        <label class="field-label" for="subjectSelect">Subject *</label>
+                        <button type="button" id="toggleSubject" class="btn-flat" style="font-size:11px; text-transform:none; color:var(--brand-600); height:auto; line-height:normal; padding:0;">
+                            + Create New Subject
+                        </button>
+                    </div>
+                    <input type="hidden" name="subject_mode" id="subjectMode" value="existing">
+
+                    <div id="existingSubjWrapper">
+                        <select id="subjectSelect" name="subject_id"
+                                class="field-input field-select browser-default">
+                            <option value="">— Select Subject —</option>
+                            {% for s in subjects %}
+                            <option value="{{ s.id }}" {% if form_data.subject_id == s.id|stringformat:'s' %}selected{% endif %}>
+                                {{ s.name }} ({{ s.subject_code }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="newSubjWrapper" style="display:none;">
+                        <div class="field-row">
+                            <div class="field-group">
+                                <input type="text" name="new_subject_name" class="field-input" placeholder="Subject Name (e.g. Algebra)" value="{{ form_data.new_subject_name }}">
+                            </div>
+                            <div class="field-group">
+                                <input type="text" name="new_subject_code" class="field-input" placeholder="Code (e.g. ALG)" value="{{ form_data.new_subject_code }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="subjectError" class="field-error" style="display:none;">
+                        Subject is required.
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="field-group">
+                    <label class="field-label" for="testDesc">
+                        Description
+                        <span style="font-weight:400;color:var(--text-300);">
+                            (optional)
+                        </span>
+                    </label>
+                    <textarea id="testDesc" name="test_description"
+                              class="field-input field-textarea"
+                              placeholder="Brief description of this test…"
+                              rows="2">{{ form_data.test_description|default:'' }}</textarea>
+                </div>
+
+                <div style="height:20px;"></div>
+
+                <!-- Submit row -->
+                <div style="display:flex;gap:12px;justify-content:flex-end;
+                            align-items:center;">
+                    <a href="{% url 'uploader:job_list' %}"
+                       style="font-size:14px;color:var(--text-400);text-decoration:none;">
+                        Cancel
+                    </a>
+                    <button type="submit" id="submitBtn" class="up-btn">
+                        <i class="material-icons" style="font-size:16px;">cloud_upload</i>
+                        Upload &amp; Parse
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div><!-- /wrapper -->
+
+
+<style>
+/* How it works */
+.hw-step  { display:flex;align-items:center;gap:6px;font-size:13px;
+            color:var(--brand-800);font-weight:500; }
+.hw-num   { width:20px;height:20px;border-radius:50%;
+            background:var(--brand-600);color:#fff;
+            font-size:10px;font-weight:700;
+            display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.hw-text  { white-space:nowrap; }
+.hw-arrow { color:var(--brand-300);font-size:14px;padding:0 2px; }
+
+/* Drop zone */
+.drop-zone {
+    border: 2px dashed var(--border-mid);
+    border-radius: 14px;
+    padding: 32px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface-1);
+    transition: border-color .2s, background .2s;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--brand-500); background: var(--brand-50);
+}
+.drop-zone.has-file {
+    border-color: var(--brand-500); background: var(--brand-50);
+}
+.dz-icon  { margin-bottom:8px; }
+.dz-title { font-size:15px;font-weight:600;color:var(--text-700);margin-bottom:4px; }
+.dz-sub   { font-size:13px;color:var(--text-500);margin-bottom:4px; }
+.dz-browse {
+    color:var(--brand-600);font-weight:600;cursor:pointer;text-decoration:underline;
+}
+.dz-hint  { font-size:11.5px;color:var(--text-300);margin-top:4px; }
+
+/* File preview */
+.file-preview {
+    display:flex;align-items:center;gap:10px;
+    padding:10px 14px;
+    background:var(--brand-50);
+    border:1px solid var(--brand-100);
+    border-radius:10px;
+    margin-top:10px;
+}
+.fp-name { font-size:13.5px;font-weight:600;color:var(--text-900); }
+.fp-size { font-size:11.5px;color:var(--text-400); }
+.fp-remove {
+    background:none;border:none;cursor:pointer;
+    color:var(--text-300);padding:3px;border-radius:5px;
+    display:flex;align-items:center;
+    transition:background .15s,color .15s;
+}
+.fp-remove:hover { background:var(--red-bg);color:var(--red-mid); }
+
+/* Form fields */
+.section-label {
+    font-size:11.5px;font-weight:700;
+    letter-spacing:.6px;text-transform:uppercase;
+    color:var(--text-400);margin-bottom:14px;
+    display:block;
+}
+.field-row   { display:flex;gap:14px;flex-wrap:wrap; }
+.field-group { display:flex;flex-direction:column;gap:5px;margin-bottom:16px;flex:1; }
+.field-label { font-size:13px;font-weight:600;color:var(--text-700); }
+.field-input {
+    border:1.5px solid var(--border-mid)!important;
+    border-radius:9px!important;
+    padding:9px 12px!important;
+    font-size:14px!important;
+    font-family:'Inter',sans-serif!important;
+    color:var(--text-900)!important;
+    background:#fff!important;
+    transition:border-color .2s,box-shadow .2s!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+    height:auto!important;
+    margin:0!important;
+}
+.field-input:focus {
+    border-color:var(--brand-600)!important;
+    box-shadow:0 0 0 3px rgba(25,118,210,.1)!important;
+    outline:none!important;
+}
+.field-select  { appearance:auto!important;cursor:pointer; }
+.field-textarea { resize:vertical;min-height:68px; }
+.field-error {
+    font-size:12px;color:#ef4444;margin-top:3px;
+    display:flex;align-items:center;gap:4px;
+}
+.field-input.input-err { border-color:#ef4444!important; }
+
+/* No subjects warning */
+.no-subj-warn {
+    display:flex;align-items:flex-start;gap:10px;
+    padding:12px 14px;
+    background:#fffbeb;
+    border:1.5px solid #fde68a;
+    border-radius:10px;
+    font-size:13px;color:#92400e;
+    line-height:1.6;
+}
+.no-subj-warn code {
+    display:inline-block;
+    background:#fef3c7;border:1px solid #fde68a;
+    border-radius:5px;padding:2px 8px;
+    font-size:12px;margin:3px 0;
+}
+
+/* Submit button */
+.up-btn {
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--brand-600);color:#fff;
+    border:none;border-radius:9px;
+    padding:10px 22px;
+    font-size:14px;font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    transition:background .2s,transform .1s;
+}
+.up-btn:hover   { background:var(--brand-800); }
+.up-btn:active  { transform:scale(.97); }
+.up-btn:disabled { opacity:.5;cursor:not-allowed; }
+
+@media (max-width:600px) {
+    .field-row { flex-direction:column; }
+    .hw-arrow  { display:none; }
+}
+</style>
+
+
+<script>
+(function () {
+    var dropZone  = document.getElementById('dropZone');
+    var fileInput = document.getElementById('docInput');
+    var preview   = document.getElementById('filePreview');
+    var fpName    = document.getElementById('fpName');
+    var fpSize    = document.getElementById('fpSize');
+    var fileErr   = document.getElementById('fileError');
+    var submitBtn = document.getElementById('submitBtn');
+
+    /* ── Helpers ──────────────────────────────────────── */
+    function fmtSize(b) {
+        if (b < 1024)        return b + ' B';
+        if (b < 1048576)     return (b / 1024).toFixed(1) + ' KB';
+        return (b / 1048576).toFixed(1) + ' MB';
+    }
+
+    function showFile(file) {
+        fpName.textContent = file.name;
+        fpSize.textContent = fmtSize(file.size);
+        preview.style.display = 'flex';
+        fileErr.style.display = 'none';
+        dropZone.classList.add('has-file');
+        dropZone.querySelector('.dz-title').textContent = 'File ready';
+    }
+
+    window.clearFile = function () {
+        fileInput.value = '';
+        preview.style.display = 'none';
+        dropZone.classList.remove('has-file');
+        dropZone.querySelector('.dz-title').textContent = 'Drop your file here';
+    };
+
+    /* ── File input change ────────────────────────────── */
+    fileInput.addEventListener('change', function () {
+        if (this.files[0]) showFile(this.files[0]);
+    });
+
+    /* ── Click drop zone ──────────────────────────────── */
+    dropZone.addEventListener('click', function (e) {
+        if (!e.target.closest('.fp-remove')) fileInput.click();
+    });
+
+    /* ── Drag & drop ──────────────────────────────────── */
+    dropZone.addEventListener('dragover', function (e) {
+        e.preventDefault(); this.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', function () {
+        this.classList.remove('drag-over');
+    });
+    dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        var file = e.dataTransfer.files[0];
+        if (!file) return;
+        var ext = file.name.split('.').pop().toLowerCase();
+        if (!['pdf','docx','doc'].includes(ext)) {
+            alert('Only PDF or DOCX files are supported.');
+            return;
+        }
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        showFile(file);
+    });
+
+    /* ── Form submit — manual validation ─────────────── */
+    document.getElementById('uploadForm').addEventListener('submit', function (e) {
+        var valid = true;
+
+        /* File */
+        if (!fileInput.files || !fileInput.files[0]) {
+            fileErr.style.display = 'flex';
+            valid = false;
+        } else {
+            fileErr.style.display = 'none';
+        }
+
+        /* Title */
+        var titleEl = document.getElementById('testTitle');
+        var titleErrEl = document.getElementById('titleError');
+        if (!titleEl.value.trim()) {
+            titleEl.classList.add('input-err');
+            titleErrEl.style.display = 'flex';
+            valid = false;
+        } else {
+            titleEl.classList.remove('input-err');
+            titleErrEl.style.display = 'none';
+        }
+
+        /* Subject */
+        var sel    = document.getElementById('subjectSelect');
+        var selErr = document.getElementById('subjectError');
+        if (!sel || !sel.value) {
+            if (selErr) selErr.style.display = 'flex';
+            if (sel)    sel.classList.add('input-err');
+            valid = false;
+        } else {
+            if (selErr) selErr.style.display = 'none';
+            if (sel)    sel.classList.remove('input-err');
+        }
+
+        if (!valid) {
+            e.preventDefault();
+            /* Scroll to first error */
+            var firstErr = document.querySelector(
+                '.field-error[style*="flex"], .field-error[style*="block"]'
+            );
+            if (firstErr) firstErr.scrollIntoView({behavior:'smooth', block:'center'});
+            return;
+        }
+
+        /* All good — disable button to prevent double-submit */
+        submitBtn.disabled = true;
+        submitBtn.innerHTML =
+            '<i class="material-icons" style="font-size:16px;">hourglass_top</i>'
+            + ' Uploading\u2026';
+    });
+
+    /* Clear errors on input */
+    document.getElementById('testTitle').addEventListener('input', function () {
+        this.classList.remove('input-err');
+        document.getElementById('titleError').style.display = 'none';
+    });
+
+    var sel = document.getElementById('subjectSelect');
+    if (sel) {
+        sel.addEventListener('change', function () {
+            this.classList.remove('input-err');
+            var e = document.getElementById('subjectError');
+            if (e) e.style.display = 'none';
+        });
+    }
+
+}());
+</script>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Import Complete · ExamPortal{% endblock %}
+
+{% block content %}
+<div style="max-width:560px;margin:60px auto 0;text-align:center;">
+
+    <div class="card">
+        <div class="card-content" style="padding:48px 36px !important;">
+
+            <!-- Success icon -->
+            <div style="width:80px;height:80px;background:var(--green-bg);border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+                <i class="material-icons" style="font-size:40px;color:var(--green-mid);">check_circle</i>
+            </div>
+
+            <h5 style="font-size:22px;font-weight:700;color:var(--text-900);margin:0 0 8px;">
+                Test Created Successfully!
+            </h5>
+            <p style="font-size:14px;color:var(--text-500);margin:0 0 24px;line-height:1.65;">
+                <strong>{{ job.total_imported }}</strong> question{{ job.total_imported|pluralize }}
+                imported into <strong>"{{ job.test_title }}"</strong>.
+            </p>
+
+            <!-- Stats row -->
+            <div style="display:flex;gap:12px;justify-content:center;margin-bottom:32px;">
+                <div style="background:var(--surface-2);border-radius:10px;padding:12px 20px;text-align:center;">
+                    <div style="font-size:24px;font-weight:700;color:var(--brand-600);">{{ job.total_imported }}</div>
+                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-400);">Questions</div>
+                </div>
+                <div style="background:var(--surface-2);border-radius:10px;padding:12px 20px;text-align:center;">
+                    <div style="font-size:24px;font-weight:700;color:var(--green-text);">Live</div>
+                    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-400);">Status</div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+                {% if job.created_test_id %}
+                <a href="{% url 'start_test' job.created_test_id %}"
+                   style="display:inline-flex;align-items:center;gap:6px;
+                          background:var(--brand-600);color:#fff;
+                          border-radius:10px;padding:11px 28px;
+                          font-size:15px;font-weight:600;text-decoration:none;
+                          transition:background .2s;">
+                    <i class="material-icons" style="font-size:18px;">play_circle</i>
+                    Try the Test Now
+                </a>
+                {% endif %}
+
+                <a href="{% url 'test_list' %}"
+                   style="font-size:14px;color:var(--brand-600);text-decoration:none;font-weight:500;">
+                    Go to Test List
+                </a>
+
+                <a href="{% url 'uploader:upload_start' %}"
+                   style="font-size:13px;color:var(--text-400);text-decoration:none;">
+                    Upload another file
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

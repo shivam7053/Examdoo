@@ -1,603 +1,498 @@
-{% extends 'base.html' %}
-{% block title %}{{ test_title }} · Attempt{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ test_title }} · Attempt | ExamPortal</title>
 
-{% block extra_head %}
+<!-- KaTeX CSS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+
 <style>
-/* ── Full-viewport exam shell ───────────── */
-body { overflow: hidden; }
-
-.exam-shell {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 60px);
-    overflow: hidden;
-}
-
-/* ── TOP BAR ────────────────────────────── */
-.exam-topbar {
-    flex-shrink: 0;
-    height: 48px;
-    background: #fff;
-    border-bottom: 1px solid #e4e8ef;
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    z-index: 10;
-}
-.exam-topbar::-webkit-scrollbar { display: none; }
-
-.subj-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 16px;
-    height: 48px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    white-space: nowrap;
-    text-decoration: none;
-    transition: color .15s, border-color .15s, background .15s;
-    flex-shrink: 0;
-}
-.subj-tab:hover { color: #1976d2; background: #f8fbff; }
-.subj-tab.active {
-    color: #1565c0;
-    border-bottom-color: #1565c0;
-    background: #f0f7ff;
-}
-.subj-tab-badge {
-    font-size: 10px; font-weight: 700;
-    background: #e4e8ef; color: #64748b;
-    border-radius: 10px; padding: 1px 6px;
-    transition: background .15s, color .15s;
-}
-.subj-tab.active .subj-tab-badge { background: #1565c0; color: #fff; }
-
-.tab-divider { width: 1px; height: 20px; background: #e4e8ef; flex-shrink: 0; margin: 0 2px; }
-
-.topbar-right {
-    margin-left: auto;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-left: 12px;
-}
-.timer-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: #1565c0; color: #fff;
-    border-radius: 8px; padding: 5px 13px;
-    font-size: 15px; font-weight: 700;
-    letter-spacing: 1px; font-variant-numeric: tabular-nums;
-    transition: background .4s;
-}
-.timer-pill.warning { background: #e65100; }
-.timer-pill.danger  { background: #c62828; animation: tpulse .8s infinite; }
-@keyframes tpulse { 0%,100%{opacity:1} 50%{opacity:.7} }
-
-/* ── BODY ───────────────────────────────── */
-.exam-body { flex: 1; display: flex; overflow: hidden; }
-
-/* ── QUESTION PANEL ─────────────────────── */
-.question-panel {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px 28px 40px;
-    background: #f8f9fb;
-}
-.question-panel::-webkit-scrollbar { width: 5px; }
-.question-panel::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-
-.q-card {
-    background: #fff;
-    border-radius: 16px;
-    border: 1px solid #e4e8ef;
-    box-shadow: 0 1px 6px rgba(0,0,0,.05);
-    padding: 28px 32px;
-    max-width: 800px;
-}
-
-.q-meta {
-    display: flex; align-items: center;
-    justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    margin-bottom: 8px;
-}
-.q-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.badge {
-    font-size: 11.5px; font-weight: 600;
-    border-radius: 7px; padding: 3px 9px;
-    display: inline-block;
-}
-.b-num     { background: #e3f2fd; color: #1565c0; }
-.b-subj    { background: #f1f0e8; color: #444441; }
-.b-code    { background: #e0e7ff; color: #4338ca; }
-.b-easy    { background: #d1fae5; color: #065f46; }
-.b-medium  { background: #fef3c7; color: #92400e; }
-.b-hard    { background: #fee2e2; color: #991b1b; }
-.b-answered{ background: #ecfdf5; color: #065f46; }
-.b-review  { background: #fff7ed; color: #c2410c; }
-.b-pending { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
-
-.q-divider { border: none; border-top: 1px solid #f0f2f5; margin: 14px 0 20px; }
-
-.q-content {
-    font-size: 17px; line-height: 1.85; color: #1a1a2e;
-    margin-bottom: 26px;
-}
-.katex { font-size: 1.05em !important; }
-.katex-display { overflow-x: auto; padding: 4px 0; }
-
-/* Options */
-.options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
-
-.option-row {
-    display: flex; align-items: center; gap: 14px;
-    padding: 14px 16px;
-    border: 1.5px solid #e4e8ef;
-    border-radius: 12px;
-    cursor: pointer;
-    transition: border-color .15s, background .15s, box-shadow .12s;
-    position: relative;
-}
-.option-row:hover { border-color: #93c5fd; background: #f8fbff; }
-.option-row.opt-selected {
-    border-color: #1565c0;
-    background: #e3f2fd;
-    box-shadow: 0 0 0 3px rgba(21,101,192,.1);
-}
-.opt-bubble {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: #eef2f7; color: #475569;
-    font-weight: 700; font-size: 13px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; transition: background .15s, color .15s;
-}
-.option-row.opt-selected .opt-bubble { background: #1565c0; color: #fff; }
-.opt-text { flex: 1; font-size: 15px; color: #1e293b; line-height: 1.55; }
-.opt-check { font-size: 15px; color: #1565c0; opacity: 0; transition: opacity .15s; flex-shrink: 0; }
-.option-row.opt-selected .opt-check { opacity: 1; }
-.sr-only { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-
-/* Action buttons */
-.action-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.action-bar .spacer { flex: 1; min-width: 10px; }
-
-.xbtn {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 9px 18px; border-radius: 9px;
-    font-size: 13.5px; font-weight: 600;
-    border: none; cursor: pointer;
-    transition: opacity .15s, transform .1s;
-    font-family: 'Inter', sans-serif;
-    line-height: 1;
-}
-.xbtn:disabled { opacity: .35; cursor: not-allowed; }
-.xbtn:not(:disabled):active { transform: scale(.97); }
-.xbtn-ghost  { background: #f1f5f9; color: #475569; }
-.xbtn-ghost:not(:disabled):hover  { background: #e2e8f0; }
-.xbtn-clear  { background: #fff; border: 1.5px solid #fca5a5; color: #b91c1c; }
-.xbtn-clear:hover  { background: #fef2f2; }
-.xbtn-review { background: #fff7ed; border: 1.5px solid #fed7aa; color: #c2410c; }
-.xbtn-review:hover { background: #ffedd5; }
-.xbtn-next   { background: #1565c0; color: #fff; }
-.xbtn-next:hover   { background: #0d47a1; }
-.xbtn-submit { background: #c62828; color: #fff; padding: 9px 24px; }
-.xbtn-submit:hover { background: #b71c1c; }
-
-/* ── SIDEBAR ────────────────────────────── */
-.exam-sidebar {
-    width: 272px; flex-shrink: 0;
-    background: #fff;
-    border-left: 1px solid #e4e8ef;
-    display: flex; flex-direction: column;
-    overflow: hidden;
-}
-
-.sidebar-legend {
-    flex-shrink: 0;
-    padding: 8px 14px;
-    border-bottom: 1px solid #f0f2f5;
-    display: flex; gap: 12px; flex-wrap: wrap;
-}
-.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #64748b; }
-.leg-dot { width: 10px; height: 10px; border-radius: 3px; }
-.leg-answered { background: #059669; }
-.leg-review   { background: #d97706; }
-.leg-current  { background: #1565c0; }
-.leg-pending  { background: #cbd5e1; }
-
-.sidebar-summary {
-    flex-shrink: 0;
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px; padding: 8px 12px;
-    border-bottom: 1px solid #f0f2f5;
-}
-.sum-chip { text-align: center; background: #f8f9fb; border-radius: 8px; padding: 6px 4px; }
-.sum-chip .sv { font-size: 19px; font-weight: 700; display: block; }
-.sum-chip .sl { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #94a3b8; }
-.sv-green { color: #059669; }
-.sv-amber { color: #d97706; }
-.sv-grey  { color: #94a3b8; }
-
-/* Palette scroll */
-.sidebar-palette { flex: 1; overflow-y: auto; }
-.sidebar-palette::-webkit-scrollbar { width: 4px; }
-.sidebar-palette::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
-
-/* Subject section */
-.pal-section { border-bottom: 1px solid #f0f2f5; }
-
-.pal-sec-hd {
-    display: flex; align-items: center;
-    justify-content: space-between;
-    padding: 9px 14px 7px;
-    cursor: pointer; user-select: none;
-    position: sticky; top: 0; z-index: 2;
-    background: #fff;
-    transition: background .15s;
-}
-.pal-sec-hd:hover { background: #f8fbff; }
-
-.pal-section.ps-active .pal-sec-hd { background: #f0f7ff; }
-
-.pal-sec-name {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 700; color: #334155;
-}
-.pal-section.ps-active .pal-sec-name { color: #1565c0; }
-
-.code-pill {
-    font-size: 10px; font-weight: 700;
-    background: #e0e7ff; color: #4338ca;
-    border-radius: 5px; padding: 1px 6px;
-}
-.pal-section.ps-active .code-pill { background: #bfdbfe; color: #1e40af; }
-
-.pal-sec-right { display: flex; align-items: center; gap: 5px; }
-.psm { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
-.psm-a { background: #d1fae5; color: #065f46; }
-.psm-r { background: #fef3c7; color: #92400e; }
-.pal-chevron { font-size: 13px; color: #94a3b8; transition: transform .2s; line-height: 1; }
-.pal-section.ps-collapsed .pal-chevron { transform: rotate(-90deg); }
-
-.pal-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 14px 10px; }
-.pal-section.ps-collapsed .pal-grid { display: none; }
-
-.pal-btn {
-    width: 34px; height: 34px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700;
-    text-decoration: none; color: #fff;
-    transition: transform .1s, box-shadow .1s;
-    position: relative;
-}
-.pal-btn:hover { transform: scale(1.1); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
-.pb-current  { background: #1565c0; box-shadow: 0 0 0 3px #93c5fd; }
-.pb-answered { background: #059669; }
-.pb-review   { background: #d97706; }
-.pb-pending  { background: #cbd5e1; color: #475569; }
-.pb-review::after {
-    content: ''; position: absolute; top: -2px; right: -2px;
-    width: 8px; height: 8px; background: #ef4444;
-    border: 1.5px solid #fff; border-radius: 50%;
-}
-
-/* Sidebar submit footer */
-.sidebar-footer {
-    flex-shrink: 0;
-    padding: 10px 14px;
-    border-top: 1px solid #e4e8ef;
-}
-.sidebar-footer .xbtn-submit { width: 100%; justify-content: center; }
-
-/* ── MOBILE ─────────────────────────────── */
-@media (max-width: 768px) {
-    body { overflow: auto; }
-    .exam-shell { height: auto; overflow: visible; }
-    .exam-body  { flex-direction: column; overflow: visible; }
-    .exam-sidebar { width: 100%; border-left: none; border-top: 1px solid #e4e8ef; }
-    .question-panel { padding: 14px 12px 32px; }
-    .q-card { padding: 18px 14px; border-radius: 12px; }
-    .q-content { font-size: 15px; }
-}
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: Arial, sans-serif; background: #f0f0f0; font-size: 13px; overflow: hidden; height: 100%; }
+  a { text-decoration: none; }
+  @keyframes tpulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+  @media (max-width: 768px) {
+    html, body { overflow: auto !important; }
+    .exam-body { flex-direction: column !important; overflow: visible !important; }
+    .exam-sidebar { width: 100% !important; border-left: none !important; border-top: 2px solid #ccc !important; }
+    .question-panel { overflow-y: visible !important; }
+    .exam-shell { height: auto !important; overflow: visible !important; }
+  }
 </style>
-{% endblock %}
+</head>
 
+<body>
+<div class="exam-shell" style="display:flex;flex-direction:column;height:100vh;overflow:hidden;">
 
-{% block content %}
-{# Zero out page-container padding so exam fills full width #}
-<style>.page-container { padding: 0 !important; }</style>
+  <!-- ═══ ROW 1 — SSC Blue Top Header ═══════════════════════ -->
+  <div style="background:#003580;color:#fff;padding:5px 14px;display:flex;
+              justify-content:space-between;align-items:center;flex-shrink:0;">
+    <div style="font-size:14px;font-weight:bold;letter-spacing:0.4px;">
+      SSC CGL Tier-II — Online Examination / ऑनलाइन परीक्षा
+    </div>
+    <div style="font-size:11px;color:#cce0ff;">
+      Staff Selection Commission | कर्मचारी चयन आयोग
+    </div>
+  </div>
 
-<div class="exam-shell">
+  <!-- ═══ ROW 2 — Candidate Info Bar ══════════════════════════ -->
+  <div style="background:#1a4f9e;color:#fff;padding:4px 14px;display:flex;
+              justify-content:space-between;align-items:center;font-size:12px;flex-shrink:0;">
+    <div>
+      Candidate / परीक्षार्थी:
+      <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+      &nbsp;|&nbsp; Test / परीक्षा: <strong>{{ test_title }}</strong>
+    </div>
+    <div>
+      Subject / विषय:
+      <span style="font-weight:bold;color:#ffdd57;">{{ question.subject.name }}</span>
+      &nbsp;[{{ question.subject.subject_code }}]
+    </div>
+  </div>
 
-    <!-- ══════════════════════════════════════
-         TOP BAR — Subject tabs + Timer
-    ══════════════════════════════════════ -->
-    <div class="exam-topbar">
+  <!-- ═══ ROW 3 — Section Tabs + Timer ════════════════════════ -->
+  <div style="background:#fff;border-bottom:2px solid #003580;display:flex;
+              align-items:stretch;flex-shrink:0;overflow-x:auto;scrollbar-width:none;">
 
-        {% for subj_name, grp in subject_groups.items %}
-            {% if not forloop.first %}<div class="tab-divider"></div>{% endif %}
-            <a class="subj-tab {% if subj_name == active_subject %}active{% endif %}"
-               href="?q={{ grp.items.0.index }}"
-               data-subj="{{ subj_name }}">
-                {{ subj_name }}
-                <span class="subj-tab-badge">{{ grp.total }}</span>
-            </a>
-        {% endfor %}
+    {% for subj_name, grp in subject_groups.items %}
+      {% if not forloop.first %}
+        <div style="width:1px;background:#ddd;margin:6px 0;flex-shrink:0;"></div>
+      {% endif %}
+      <a href="?q={{ grp.items.0.index }}"
+         style="display:inline-flex;flex-direction:column;align-items:center;
+                justify-content:center;padding:6px 16px;font-size:12px;font-weight:bold;
+                cursor:pointer;flex-shrink:0;white-space:nowrap;
+                border-bottom:3px solid {% if subj_name == active_subject %}#003580{% else %}transparent{% endif %};
+                background:{% if subj_name == active_subject %}#e8f0fe{% else %}#fff{% endif %};
+                color:{% if subj_name == active_subject %}#003580{% else %}#555{% endif %};">
+        {{ subj_name }}
+        <span style="font-size:10px;font-weight:700;border-radius:10px;
+               padding:1px 7px;margin-top:2px;
+               background:{% if subj_name == active_subject %}#003580{% else %}#ddd{% endif %};
+               color:{% if subj_name == active_subject %}#fff{% else %}#555{% endif %};">
+          {{ grp.total }}
+        </span>
+      </a>
+    {% endfor %}
 
-        <div class="topbar-right">
-            <div class="timer-pill" id="timerPill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
-                </svg>
-                <span id="timerDisplay">--:--</span>
-            </div>
+    <!-- Timer — pushed to the right -->
+    <div style="margin-left:auto;padding:0 14px;display:flex;align-items:center;flex-shrink:0;">
+      <div id="timerPill"
+           style="display:inline-flex;align-items:center;gap:6px;background:#003580;
+                  color:#fff;border-radius:6px;padding:5px 14px;font-size:15px;
+                  font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;">
+        ⏱ <span id="timerDisplay">--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ROW 4 — Question Panel + Sidebar ════════════════════ -->
+  <div class="exam-body" style="flex:1;display:flex;overflow:hidden;">
+
+    <!-- ── LEFT: Question Panel ─────────────────────────────── -->
+    <div class="question-panel"
+         style="flex:1;overflow-y:auto;padding:12px 16px 40px;background:#f0f0f0;">
+
+      <!-- Section info strip -->
+      <div style="background:#f7f9ff;border:1px solid #ccd6f6;padding:7px 12px;
+                  border-radius:4px;margin-bottom:10px;display:flex;
+                  justify-content:space-between;align-items:center;
+                  font-size:12px;flex-wrap:wrap;gap:6px;">
+        <div>
+          <strong>Q. {{ index }} of {{ total }}</strong>
+          &nbsp;|&nbsp; <strong>{{ question.subject.name }}</strong>
+          {% if question.difficulty %}
+            &nbsp;|&nbsp;
+            <span style="padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;
+                   background:{% if question.difficulty == 'easy' %}#d1fae5{% elif question.difficulty == 'hard' %}#fee2e2{% else %}#fef3c7{% endif %};
+                   color:{% if question.difficulty == 'easy' %}#065f46{% elif question.difficulty == 'hard' %}#991b1b{% else %}#92400e{% endif %};">
+              {{ question.difficulty|capfirst }}
+            </span>
+          {% endif %}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="padding:2px 9px;border-radius:3px;font-size:11px;font-weight:bold;
+                 background:{% if saved_answer and saved_answer.is_marked_for_review %}#fff3cd{% elif saved_answer and saved_answer.selected_option %}#d1fae5{% else %}#f0f0f0{% endif %};
+                 border:1px solid {% if saved_answer and saved_answer.is_marked_for_review %}#ffc107{% elif saved_answer and saved_answer.selected_option %}#86efac{% else %}#ccc{% endif %};
+                 color:{% if saved_answer and saved_answer.is_marked_for_review %}#856404{% elif saved_answer and saved_answer.selected_option %}#065f46{% else %}#555{% endif %};">
+            {% if saved_answer and saved_answer.is_marked_for_review %}⚑ Marked for Review / समीक्षा हेतु चिह्नित
+            {% elif saved_answer and saved_answer.selected_option %}✓ Answered / उत्तरित
+            {% else %}○ Not Answered / अनुत्तरित{% endif %}
+          </span>
+          <span style="font-size:11px;color:#555;">
+            Marks / अंक: <strong style="color:#1a7a1a;">+3</strong>
+            &nbsp; Wrong / गलत: <strong style="color:#cc0000;">−1</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div style="background:#fff;border:1px solid #bbb;border-radius:4px;
+                  padding:18px 22px;margin-bottom:10px;">
+
+        <!-- Question text — KaTeX renders here -->
+        <div class="q-content"
+             style="font-size:15px;line-height:1.85;color:#111;margin-bottom:20px;">
+          {{ question.content|safe }}
         </div>
 
-    </div>
+        <!-- Form: options + action buttons -->
+        <form method="POST" id="examForm">
+          {% csrf_token %}
+
+          <!-- Options -->
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:22px;">
+            {% for opt, text in options %}
+            <label class="opt-label"
+                   style="display:flex;align-items:center;gap:12px;padding:12px 14px;
+                          border-radius:4px;cursor:pointer;
+                          border:2px solid {% if saved_answer and saved_answer.selected_option == opt %}#003580{% else %}#ddd{% endif %};
+                          background:{% if saved_answer and saved_answer.selected_option == opt %}#e8f0fe{% else %}#fff{% endif %};">
+              <input type="radio" name="answer" value="{{ opt }}"
+                     {% if saved_answer and saved_answer.selected_option == opt %}checked{% endif %}
+                     style="position:absolute;opacity:0;width:0;height:0;">
+              <span class="opt-bubble"
+                    style="display:inline-flex;align-items:center;justify-content:center;
+                           width:30px;height:30px;border-radius:50%;flex-shrink:0;
+                           font-weight:bold;font-size:12px;
+                           background:{% if saved_answer and saved_answer.selected_option == opt %}#003580{% else %}#e8eef7{% endif %};
+                           color:{% if saved_answer and saved_answer.selected_option == opt %}#fff{% else %}#333{% endif %};">
+                {{ opt|upper }}
+              </span>
+              <span style="flex:1;font-size:14px;color:#111;line-height:1.5;">
+                {{ text|safe }}
+              </span>
+              <span class="opt-check"
+                    style="font-size:15px;color:#003580;
+                           opacity:{% if saved_answer and saved_answer.selected_option == opt %}1{% else %}0{% endif %};">
+                ✓
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;padding:10px;
+                      background:#f5f5f5;border:1px solid #ddd;border-radius:4px;align-items:center;">
+            <button type="submit" name="action" value="prev"
+                    {% if index == 1 %}disabled{% endif %}
+                    style="background:#555;color:#fff;border:none;padding:8px 16px;
+                           border-radius:3px;font-size:13px;font-weight:bold;
+                           cursor:{% if index == 1 %}not-allowed{% else %}pointer{% endif %};
+                           opacity:{% if index == 1 %}0.4{% else %}1{% endif %};">
+              ← Back / पीछे
+            </button>
+            <button type="submit" name="action" value="clear"
+                    style="background:#fff;color:#b91c1c;border:1.5px solid #fca5a5;
+                           padding:8px 16px;cursor:pointer;border-radius:3px;font-size:13px;">
+              ✕ Clear Response / उत्तर हटाएँ
+            </button>
+            <button type="submit" name="action" value="review_next"
+                    style="background:#9b59b6;color:#fff;border:none;padding:8px 16px;
+                           cursor:pointer;border-radius:3px;font-size:13px;">
+              ⚑ Mark for Review &amp; Next / चिह्नित करें और आगे बढ़ें
+            </button>
+            <div style="flex:1;min-width:10px;"></div>
+            <button type="submit" name="action" value="next"
+                    style="background:#1a7a1a;color:#fff;border:none;padding:8px 18px;
+                           cursor:pointer;border-radius:3px;font-size:13px;font-weight:bold;">
+              Save &amp; Next / सेव करें और आगे बढ़ें →
+            </button>
+          </div>
+        </form>
+      </div><!-- /question card -->
+
+      <!-- Legend -->
+      <div style="padding:8px 12px;background:#f9f9f9;border:1px solid #ddd;
+                  border-radius:4px;font-size:11px;display:flex;flex-wrap:wrap;
+                  gap:10px;align-items:center;">
+        <strong style="color:#333;">Legend / संकेत:</strong>
+        <span><span style="display:inline-block;width:13px;height:13px;background:#bbb;
+                     border-radius:50%;vertical-align:middle;"></span> Not Visited / नहीं देखा</span>
+        <span><span style="display:inline-block;width:13px;height:13px;background:#cc0000;
+                     border-radius:50%;vertical-align:middle;"></span> Not Answered / अनुत्तरित</span>
+        <span><span style="display:inline-block;width:13px;height:13px;background:#1a7a1a;
+                     border-radius:50%;vertical-align:middle;"></span> Answered / उत्तरित</span>
+        <span><span style="display:inline-block;width:13px;height:13px;background:#9b59b6;
+                     border-radius:50%;vertical-align:middle;"></span> Marked / समीक्षा हेतु</span>
+        <span><span style="display:inline-block;width:13px;height:13px;background:#9b59b6;
+                     border:2px solid #1a7a1a;border-radius:50%;vertical-align:middle;"></span>
+                     Answered &amp; Marked / उत्तरित + चिह्नित</span>
+      </div>
+
+    </div><!-- /question-panel -->
 
 
-    <!-- ══════════════════════════════════════
-         BODY
-    ══════════════════════════════════════ -->
-    <div class="exam-body">
+    <!-- ── RIGHT: Sidebar ───────────────────────────────────── -->
+    <div class="exam-sidebar"
+         style="width:238px;flex-shrink:0;background:#e8eef7;
+                border-left:2px solid #ccc;display:flex;
+                flex-direction:column;overflow:hidden;">
 
-        <!-- ── QUESTION PANEL ─────────────── -->
-        <div class="question-panel">
-            <div class="q-card">
+      <!-- Profile Box -->
+      <div style="background:#003580;color:#fff;padding:10px;text-align:center;flex-shrink:0;">
+        <div style="width:44px;height:44px;background:#fff;border-radius:50%;margin:0 auto 5px;
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:20px;font-weight:bold;color:#003580;">
+          {{ request.user.username|first|upper }}
+        </div>
+        <div style="font-size:12px;font-weight:bold;">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </div>
+        <div style="font-size:10px;color:#aac8ff;">{{ test_title }}</div>
+      </div>
 
-                <!-- Meta -->
-                <div class="q-meta">
-                    <div class="q-badges">
-                        <span class="badge b-num">Q{{ index }} / {{ total }}</span>
-                        <span class="badge b-subj">{{ question.subject.name }}</span>
-                        <span class="badge b-code">{{ question.subject.subject_code }}</span>
-                        {% if question.difficulty %}
-                            <span class="badge
-                                {% if question.difficulty == 'easy' %}b-easy
-                                {% elif question.difficulty == 'hard' %}b-hard
-                                {% else %}b-medium{% endif %}">
-                                {{ question.difficulty|capfirst }}
-                            </span>
-                        {% endif %}
-                    </div>
-                    <span class="badge
-                        {% if saved_answer and saved_answer.is_marked_for_review %}b-review
-                        {% elif saved_answer and saved_answer.selected_option %}b-answered
-                        {% else %}b-pending{% endif %}">
-                        {% if saved_answer and saved_answer.is_marked_for_review %}⊙ Marked for Review
-                        {% elif saved_answer and saved_answer.selected_option %}✓ Answered
-                        {% else %}○ Not Answered{% endif %}
-                    </span>
-                </div>
+      <!-- Summary counts -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;
+                  padding:7px 10px;border-bottom:1px solid #bbb;
+                  flex-shrink:0;background:#fff;">
+        <div style="text-align:center;background:#f8f9fb;border-radius:6px;padding:5px 2px;">
+          <span style="display:block;font-size:18px;font-weight:700;color:#1a7a1a;">{{ total_answered }}</span>
+          <span style="font-size:9px;font-weight:600;text-transform:uppercase;color:#888;">Done</span>
+        </div>
+        <div style="text-align:center;background:#f8f9fb;border-radius:6px;padding:5px 2px;">
+          <span style="display:block;font-size:18px;font-weight:700;color:#d97706;">{{ total_review }}</span>
+          <span style="font-size:9px;font-weight:600;text-transform:uppercase;color:#888;">Review</span>
+        </div>
+        <div style="text-align:center;background:#f8f9fb;border-radius:6px;padding:5px 2px;">
+          <span style="display:block;font-size:18px;font-weight:700;color:#888;">{{ total_pending }}</span>
+          <span style="font-size:9px;font-weight:600;text-transform:uppercase;color:#888;">Pending</span>
+        </div>
+      </div>
 
-                <hr class="q-divider">
+      <!-- Scrollable Question Palette -->
+      <div id="sidebarPalette"
+           style="flex:1;overflow-y:auto;padding:4px;scrollbar-width:thin;">
 
-                <!-- Question text (KaTeX renders $...$  $$...$$ etc.) -->
-                <div class="q-content">{{ question.content|safe }}</div>
+        {% for subj_name, grp in subject_groups.items %}
+        <div id="ps-{{ grp.code }}"
+             style="border-bottom:1px solid #d0d8e8;margin-bottom:2px;">
 
-                <!-- ── FORM ──────────────────── -->
-                <form method="POST" id="examForm">
-                    {% csrf_token %}
+          <!-- Collapsible section header -->
+          <div onclick="togglePalSection('{{ grp.code }}')"
+               style="display:flex;align-items:center;justify-content:space-between;
+                      padding:8px 10px 6px;cursor:pointer;user-select:none;
+                      border-bottom:1px solid #d0d8e8;
+                      background:{% if subj_name == active_subject %}#dce9fb{% else %}#eef2f9{% endif %};">
+            <span style="display:flex;align-items:center;gap:5px;
+                         font-size:11px;font-weight:700;
+                         color:{% if subj_name == active_subject %}#003580{% else %}#334155{% endif %};">
+              <span style="background:#e0e7ff;color:#4338ca;border-radius:4px;
+                           padding:1px 6px;font-size:9px;font-weight:700;">
+                {{ grp.code }}
+              </span>
+              {{ subj_name }}
+            </span>
+            <span style="display:flex;align-items:center;gap:4px;">
+              {% if grp.answered > 0 %}
+                <span style="background:#d1fae5;color:#065f46;border-radius:10px;
+                             padding:1px 6px;font-size:9px;font-weight:700;">
+                  {{ grp.answered }}/{{ grp.total }}
+                </span>
+              {% endif %}
+              {% if grp.review > 0 %}
+                <span style="background:#fef3c7;color:#92400e;border-radius:10px;
+                             padding:1px 6px;font-size:9px;font-weight:700;">
+                  {{ grp.review }}R
+                </span>
+              {% endif %}
+              <span id="chv-{{ grp.code }}"
+                    style="font-size:12px;color:#888;display:inline-block;transition:transform .2s;">▾</span>
+            </span>
+          </div>
 
-                    <div class="options-grid">
-                        {% for opt, text in options %}
-                        <label class="option-row {% if saved_answer and saved_answer.selected_option == opt %}opt-selected{% endif %}"
-                               data-val="{{ opt }}">
-                            <input type="radio" name="answer" value="{{ opt }}" class="sr-only"
-                                {% if saved_answer and saved_answer.selected_option == opt %}checked{% endif %}>
-                            <span class="opt-bubble">{{ opt|upper }}</span>
-                            <span class="opt-text">{{ text|safe }}</span>
-                            <span class="opt-check">✓</span>
-                        </label>
-                        {% endfor %}
-                    </div>
+          <!-- Palette buttons grid -->
+          <div id="pg-{{ grp.code }}"
+               style="display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px 8px;">
+            {% for item in grp.items %}
+            <a href="?q={{ item.index }}"
+               title="Q{{ item.number }} — {{ subj_name }}"
+               style="width:30px;height:30px;border-radius:50%;
+                      display:flex;align-items:center;justify-content:center;
+                      font-size:11px;font-weight:700;color:#fff;position:relative;
+                      background:{% if item.current %}#003580{% elif item.answered and item.review %}#9b59b6{% elif item.answered %}#1a7a1a{% elif item.review %}#9b59b6{% elif item.visited %}#cc0000{% else %}#bbb{% endif %};
+                      {% if item.current %}box-shadow:0 0 0 3px #ffdd57,0 0 0 5px #003580;{% endif %}
+                      {% if item.answered and item.review %}border:2px solid #1a7a1a;{% endif %}">
+              {{ item.number }}
+              {% if item.review %}
+                <span style="position:absolute;top:-2px;right:-2px;width:7px;height:7px;
+                             background:#ef4444;border:1.5px solid #fff;border-radius:50%;"></span>
+              {% endif %}
+            </a>
+            {% endfor %}
+          </div>
 
-                    <div class="action-bar">
-                        <button type="submit" name="action" value="prev"
-                                class="xbtn xbtn-ghost"
-                                {% if index == 1 %}disabled{% endif %}>
-                            ← Prev
-                        </button>
-                        <button type="submit" name="action" value="clear"
-                                class="xbtn xbtn-clear">
-                            ✕ Clear
-                        </button>
-                        <button type="submit" name="action" value="review_next"
-                                class="xbtn xbtn-review">
-                            ⊙ Mark &amp; Next
-                        </button>
-                        <div class="spacer"></div>
-                        <button type="submit" name="action" value="next"
-                                class="xbtn xbtn-next">
-                            Save &amp; Next →
-                        </button>
-                    </div>
+        </div>
+        {% endfor %}
 
-                </form>
+      </div><!-- /palette -->
 
-            </div><!-- /q-card -->
-        </div><!-- /question-panel -->
+      <!-- Submit button -->
+      <div style="flex-shrink:0;padding:10px;border-top:1px solid #bbb;background:#e8eef7;">
+        <button type="button" onclick="confirmSubmit()"
+                style="width:100%;background:#cc0000;color:#fff;border:none;
+                       padding:10px;cursor:pointer;border-radius:3px;
+                       font-size:13px;font-weight:bold;">
+          Submit Test / परीक्षा सबमिट करें
+        </button>
+      </div>
 
+    </div><!-- /exam-sidebar -->
 
-        <!-- ── SIDEBAR ────────────────────── -->
-        <div class="exam-sidebar">
-
-            <!-- Legend -->
-            <div class="sidebar-legend">
-                <div class="leg-item"><div class="leg-dot leg-answered"></div>Answered</div>
-                <div class="leg-item"><div class="leg-dot leg-review"></div>Review</div>
-                <div class="leg-item"><div class="leg-dot leg-current"></div>Current</div>
-                <div class="leg-item"><div class="leg-dot leg-pending"></div>Pending</div>
-            </div>
-
-            <!-- Summary counts -->
-            <div class="sidebar-summary">
-                <div class="sum-chip">
-                    <span class="sv sv-green">{{ total_answered }}</span>
-                    <span class="sl">Done</span>
-                </div>
-                <div class="sum-chip">
-                    <span class="sv sv-amber">{{ total_review }}</span>
-                    <span class="sl">Review</span>
-                </div>
-                <div class="sum-chip">
-                    <span class="sv sv-grey">{{ total_pending }}</span>
-                    <span class="sl">Pending</span>
-                </div>
-            </div>
-
-            <!-- Subject-grouped palette -->
-            <div class="sidebar-palette">
-                {% for subj_name, grp in subject_groups.items %}
-                <div class="pal-section {% if subj_name == active_subject %}ps-active{% endif %}"
-                     id="ps-{{ grp.code }}">
-
-                    <div class="pal-sec-hd" onclick="togglePalSection('ps-{{ grp.code }}')">
-                        <span class="pal-sec-name">
-                            <span class="code-pill">{{ grp.code }}</span>
-                            {{ subj_name }}
-                        </span>
-                        <div class="pal-sec-right">
-                            {% if grp.answered > 0 %}
-                                <span class="psm psm-a">{{ grp.answered }}/{{ grp.total }}</span>
-                            {% endif %}
-                            {% if grp.review > 0 %}
-                                <span class="psm psm-r">{{ grp.review }}R</span>
-                            {% endif %}
-                            <span class="pal-chevron">▾</span>
-                        </div>
-                    </div>
-
-                    <div class="pal-grid">
-                        {% for item in grp.items %}
-                        <a href="?q={{ item.index }}"
-                           class="pal-btn
-                           {% if item.current %}pb-current
-                           {% elif item.review %}pb-review
-                           {% elif item.answered %}pb-answered
-                           {% else %}pb-pending{% endif %}"
-                           title="Q{{ item.number }} — {{ subj_name }}">
-                            {{ item.number }}
-                        </a>
-                        {% endfor %}
-                    </div>
-
-                </div>
-                {% endfor %}
-            </div>
-
-            <!-- Submit -->
-            <div class="sidebar-footer">
-                <button type="button" onclick="confirmSubmit()" class="xbtn xbtn-submit">
-                    Submit Test
-                </button>
-            </div>
-
-        </div><!-- /exam-sidebar -->
-
-    </div><!-- /exam-body -->
+  </div><!-- /exam-body -->
 
 </div><!-- /exam-shell -->
 
-
-<!-- Hidden submit form — used by timer expiry and sidebar submit button -->
+<!-- Hidden submit form — used by timer + sidebar submit -->
 <form method="POST" id="submitForm" style="display:none;">
-    {% csrf_token %}
-    <input type="hidden" name="action" value="submit">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="submit">
 </form>
-{% endblock %}
 
 
-{% block extra_scripts %}
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS  (KaTeX loaded sync — no defer — so functions
+     are available immediately when the inline script runs)
+═══════════════════════════════════════════════════════════ -->
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
 <script>
 (function () {
-    "use strict";
+  "use strict";
 
-    /* ── KaTeX ──────────────────────────── */
-    if (typeof renderMathInElement !== 'undefined') {
-        renderMathInElement(document.body, {
-            delimiters: [
-                { left: '$$',  right: '$$',  display: true  },
-                { left: '\\[', right: '\\]', display: true  },
-                { left: '$',   right: '$',   display: false },
-                { left: '\\(', right: '\\)', display: false }
-            ],
-            throwOnError: false,
-            errorColor: '#c62828'
-        });
-    }
+  /* ── KaTeX render ─────────────────────────────────────────── */
+  function renderKatex() {
+    if (typeof renderMathInElement === 'undefined') return;
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$',  right: '$$',  display: true  },
+        { left: '\\[', right: '\\]', display: true  },
+        { left: '$',   right: '$',   display: false },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false,
+      errorColor: '#c62828',
+      ignoredTags: ['script','noscript','style','textarea','pre','code']
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderKatex);
+  } else {
+    renderKatex();
+  }
 
-    /* ── Option click ───────────────────── */
-    document.querySelectorAll('.option-row').forEach(function (row) {
-        row.addEventListener('click', function () {
-            document.querySelectorAll('.option-row').forEach(function (r) {
-                r.classList.remove('opt-selected');
-            });
-            this.classList.add('opt-selected');
-            this.querySelector('input[type=radio]').checked = true;
+  /* ── Option click interaction ─────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', function () {
+
+    var labels = document.querySelectorAll('.opt-label');
+
+    labels.forEach(function (label) {
+
+      /* Click: select this option */
+      label.addEventListener('click', function () {
+        labels.forEach(function (l) {
+          var inp    = l.querySelector('input[type=radio]');
+          var bubble = l.querySelector('.opt-bubble');
+          var check  = l.querySelector('.opt-check');
+          if (inp)    inp.checked           = false;
+          if (bubble) { bubble.style.background = '#e8eef7'; bubble.style.color = '#333'; }
+          if (check)  check.style.opacity   = '0';
+          l.style.background  = '#fff';
+          l.style.borderColor = '#ddd';
         });
+        var inp    = this.querySelector('input[type=radio]');
+        var bubble = this.querySelector('.opt-bubble');
+        var check  = this.querySelector('.opt-check');
+        if (inp)    inp.checked           = true;
+        if (bubble) { bubble.style.background = '#003580'; bubble.style.color = '#fff'; }
+        if (check)  check.style.opacity   = '1';
+        this.style.background  = '#e8f0fe';
+        this.style.borderColor = '#003580';
+      });
+
+      /* Hover effect only when NOT selected */
+      label.addEventListener('mouseover', function () {
+        if (this.style.borderColor.indexOf('0, 53, 128') === -1 &&
+            this.style.borderColor !== '#003580') {
+          this.style.background  = '#f0f4ff';
+          this.style.borderColor = '#93c5fd';
+        }
+      });
+      label.addEventListener('mouseout', function () {
+        if (this.style.borderColor.indexOf('0, 53, 128') === -1 &&
+            this.style.borderColor !== '#003580') {
+          this.style.background  = '#fff';
+          this.style.borderColor = '#ddd';
+        }
+      });
     });
 
-    /* ── Timer ──────────────────────────── */
-    var TOTAL     = {{ remaining_time }};
-    var remaining = TOTAL;
-    var pill      = document.getElementById('timerPill');
-    var display   = document.getElementById('timerDisplay');
-
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
-    function fmt(s) {
-        var h = Math.floor(s / 3600);
-        var m = Math.floor((s % 3600) / 60);
-        var sec = s % 60;
-        return h > 0 ? (h + ':' + pad(m) + ':' + pad(sec)) : (pad(m) + ':' + pad(sec));
-    }
-
-    function tick() {
-        if (remaining <= 0) {
-            display.textContent = '00:00';
-            clearInterval(interval);
-            alert('Time is up! Submitting your test now.');
-            document.getElementById('submitForm').submit();
-            return;
-        }
-        display.textContent = fmt(remaining);
-        if (remaining <= 60)       pill.className = 'timer-pill danger';
-        else if (remaining <= 300) pill.className = 'timer-pill warning';
-        remaining--;
-    }
-    tick();
-    var interval = setInterval(tick, 1000);
-
-    /* ── Palette section toggle ─────────── */
-    window.togglePalSection = function (id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.toggle('ps-collapsed');
-    };
-
-    /* ── Submit confirm ─────────────────── */
-    window.confirmSubmit = function () {
-        if (confirm('Submit the test?\n\nYou cannot go back after submitting.')) {
-            document.getElementById('submitForm').submit();
-        }
-    };
-
-    /* ── Auto-scroll active palette btn ─── */
-    var cur = document.querySelector('.pal-btn.pb-current');
+    /* Auto-scroll current palette button into view */
+    var cur = document.querySelector('#sidebarPalette a[style*="box-shadow"]');
     if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 
-    /* ── Auto-scroll active subject tab ─── */
-    var tab = document.querySelector('.subj-tab.active');
-    if (tab) tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest' });
+  /* ── Countdown Timer ──────────────────────────────────────── */
+  var remaining = {{ remaining_time }};
+  var pill      = document.getElementById('timerPill');
+  var disp      = document.getElementById('timerDisplay');
+
+  function pad(n)  { return n < 10 ? '0' + n : '' + n; }
+  function fmt(s)  {
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return h > 0 ? (h + ':' + pad(m) + ':' + pad(sec)) : (pad(m) + ':' + pad(sec));
+  }
+
+  function tick() {
+    if (remaining <= 0) {
+      disp.textContent = '00:00';
+      clearInterval(ivl);
+      alert('Time is up! / समय समाप्त!\nSubmitting your test now.');
+      document.getElementById('submitForm').submit();
+      return;
+    }
+    disp.textContent = fmt(remaining);
+    if (remaining <= 60) {
+      pill.style.background = '#c62828';
+      pill.style.animation  = 'tpulse .8s infinite';
+    } else if (remaining <= 300) {
+      pill.style.background = '#e65100';
+      pill.style.animation  = 'none';
+    } else {
+      pill.style.background = '#003580';
+      pill.style.animation  = 'none';
+    }
+    remaining--;
+  }
+  tick();
+  var ivl = setInterval(tick, 1000);
+
+  /* ── Palette section collapse/expand ─────────────────────── */
+  window.togglePalSection = function (code) {
+    var grid    = document.getElementById('pg-'  + code);
+    var chevron = document.getElementById('chv-' + code);
+    if (!grid) return;
+    var hidden = (grid.style.display === 'none');
+    grid.style.display = hidden ? 'flex' : 'none';
+    if (chevron) chevron.style.transform = hidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+  };
+
+  /* ── Submit confirmation ──────────────────────────────────── */
+  window.confirmSubmit = function () {
+    if (confirm(
+      'Submit the test? / परीक्षा सबमिट करें?\n\n' +
+      'You cannot go back after submitting.\n' +
+      'सबमिट करने के बाद वापस नहीं जा सकते।'
+    )) {
+      document.getElementById('submitForm').submit();
+    }
+  };
 
 }());
 </script>
-{% endblock %}
+
+</body>
+</html>

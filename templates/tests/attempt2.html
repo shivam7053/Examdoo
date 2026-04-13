@@ -1,0 +1,603 @@
+{% extends 'base.html' %}
+{% block title %}{{ test_title }} · Attempt{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+/* ── Full-viewport exam shell ───────────── */
+body { overflow: hidden; }
+
+.exam-shell {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 60px);
+    overflow: hidden;
+}
+
+/* ── TOP BAR ────────────────────────────── */
+.exam-topbar {
+    flex-shrink: 0;
+    height: 48px;
+    background: #fff;
+    border-bottom: 1px solid #e4e8ef;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    z-index: 10;
+}
+.exam-topbar::-webkit-scrollbar { display: none; }
+
+.subj-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px;
+    height: 48px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color .15s, border-color .15s, background .15s;
+    flex-shrink: 0;
+}
+.subj-tab:hover { color: #1976d2; background: #f8fbff; }
+.subj-tab.active {
+    color: #1565c0;
+    border-bottom-color: #1565c0;
+    background: #f0f7ff;
+}
+.subj-tab-badge {
+    font-size: 10px; font-weight: 700;
+    background: #e4e8ef; color: #64748b;
+    border-radius: 10px; padding: 1px 6px;
+    transition: background .15s, color .15s;
+}
+.subj-tab.active .subj-tab-badge { background: #1565c0; color: #fff; }
+
+.tab-divider { width: 1px; height: 20px; background: #e4e8ef; flex-shrink: 0; margin: 0 2px; }
+
+.topbar-right {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px;
+}
+.timer-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #1565c0; color: #fff;
+    border-radius: 8px; padding: 5px 13px;
+    font-size: 15px; font-weight: 700;
+    letter-spacing: 1px; font-variant-numeric: tabular-nums;
+    transition: background .4s;
+}
+.timer-pill.warning { background: #e65100; }
+.timer-pill.danger  { background: #c62828; animation: tpulse .8s infinite; }
+@keyframes tpulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+
+/* ── BODY ───────────────────────────────── */
+.exam-body { flex: 1; display: flex; overflow: hidden; }
+
+/* ── QUESTION PANEL ─────────────────────── */
+.question-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px 40px;
+    background: #f8f9fb;
+}
+.question-panel::-webkit-scrollbar { width: 5px; }
+.question-panel::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+.q-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e4e8ef;
+    box-shadow: 0 1px 6px rgba(0,0,0,.05);
+    padding: 28px 32px;
+    max-width: 800px;
+}
+
+.q-meta {
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 8px;
+}
+.q-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.badge {
+    font-size: 11.5px; font-weight: 600;
+    border-radius: 7px; padding: 3px 9px;
+    display: inline-block;
+}
+.b-num     { background: #e3f2fd; color: #1565c0; }
+.b-subj    { background: #f1f0e8; color: #444441; }
+.b-code    { background: #e0e7ff; color: #4338ca; }
+.b-easy    { background: #d1fae5; color: #065f46; }
+.b-medium  { background: #fef3c7; color: #92400e; }
+.b-hard    { background: #fee2e2; color: #991b1b; }
+.b-answered{ background: #ecfdf5; color: #065f46; }
+.b-review  { background: #fff7ed; color: #c2410c; }
+.b-pending { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+
+.q-divider { border: none; border-top: 1px solid #f0f2f5; margin: 14px 0 20px; }
+
+.q-content {
+    font-size: 17px; line-height: 1.85; color: #1a1a2e;
+    margin-bottom: 26px;
+}
+.katex { font-size: 1.05em !important; }
+.katex-display { overflow-x: auto; padding: 4px 0; }
+
+/* Options */
+.options-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+.option-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border: 1.5px solid #e4e8ef;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .12s;
+    position: relative;
+}
+.option-row:hover { border-color: #93c5fd; background: #f8fbff; }
+.option-row.opt-selected {
+    border-color: #1565c0;
+    background: #e3f2fd;
+    box-shadow: 0 0 0 3px rgba(21,101,192,.1);
+}
+.opt-bubble {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #eef2f7; color: #475569;
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: background .15s, color .15s;
+}
+.option-row.opt-selected .opt-bubble { background: #1565c0; color: #fff; }
+.opt-text { flex: 1; font-size: 15px; color: #1e293b; line-height: 1.55; }
+.opt-check { font-size: 15px; color: #1565c0; opacity: 0; transition: opacity .15s; flex-shrink: 0; }
+.option-row.opt-selected .opt-check { opacity: 1; }
+.sr-only { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+/* Action buttons */
+.action-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.action-bar .spacer { flex: 1; min-width: 10px; }
+
+.xbtn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600;
+    border: none; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    font-family: 'Inter', sans-serif;
+    line-height: 1;
+}
+.xbtn:disabled { opacity: .35; cursor: not-allowed; }
+.xbtn:not(:disabled):active { transform: scale(.97); }
+.xbtn-ghost  { background: #f1f5f9; color: #475569; }
+.xbtn-ghost:not(:disabled):hover  { background: #e2e8f0; }
+.xbtn-clear  { background: #fff; border: 1.5px solid #fca5a5; color: #b91c1c; }
+.xbtn-clear:hover  { background: #fef2f2; }
+.xbtn-review { background: #fff7ed; border: 1.5px solid #fed7aa; color: #c2410c; }
+.xbtn-review:hover { background: #ffedd5; }
+.xbtn-next   { background: #1565c0; color: #fff; }
+.xbtn-next:hover   { background: #0d47a1; }
+.xbtn-submit { background: #c62828; color: #fff; padding: 9px 24px; }
+.xbtn-submit:hover { background: #b71c1c; }
+
+/* ── SIDEBAR ────────────────────────────── */
+.exam-sidebar {
+    width: 272px; flex-shrink: 0;
+    background: #fff;
+    border-left: 1px solid #e4e8ef;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-legend {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f0f2f5;
+    display: flex; gap: 12px; flex-wrap: wrap;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #64748b; }
+.leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+.leg-answered { background: #059669; }
+.leg-review   { background: #d97706; }
+.leg-current  { background: #1565c0; }
+.leg-pending  { background: #cbd5e1; }
+
+.sidebar-summary {
+    flex-shrink: 0;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px; padding: 8px 12px;
+    border-bottom: 1px solid #f0f2f5;
+}
+.sum-chip { text-align: center; background: #f8f9fb; border-radius: 8px; padding: 6px 4px; }
+.sum-chip .sv { font-size: 19px; font-weight: 700; display: block; }
+.sum-chip .sl { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: #94a3b8; }
+.sv-green { color: #059669; }
+.sv-amber { color: #d97706; }
+.sv-grey  { color: #94a3b8; }
+
+/* Palette scroll */
+.sidebar-palette { flex: 1; overflow-y: auto; }
+.sidebar-palette::-webkit-scrollbar { width: 4px; }
+.sidebar-palette::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+
+/* Subject section */
+.pal-section { border-bottom: 1px solid #f0f2f5; }
+
+.pal-sec-hd {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px 7px;
+    cursor: pointer; user-select: none;
+    position: sticky; top: 0; z-index: 2;
+    background: #fff;
+    transition: background .15s;
+}
+.pal-sec-hd:hover { background: #f8fbff; }
+
+.pal-section.ps-active .pal-sec-hd { background: #f0f7ff; }
+
+.pal-sec-name {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; color: #334155;
+}
+.pal-section.ps-active .pal-sec-name { color: #1565c0; }
+
+.code-pill {
+    font-size: 10px; font-weight: 700;
+    background: #e0e7ff; color: #4338ca;
+    border-radius: 5px; padding: 1px 6px;
+}
+.pal-section.ps-active .code-pill { background: #bfdbfe; color: #1e40af; }
+
+.pal-sec-right { display: flex; align-items: center; gap: 5px; }
+.psm { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 10px; }
+.psm-a { background: #d1fae5; color: #065f46; }
+.psm-r { background: #fef3c7; color: #92400e; }
+.pal-chevron { font-size: 13px; color: #94a3b8; transition: transform .2s; line-height: 1; }
+.pal-section.ps-collapsed .pal-chevron { transform: rotate(-90deg); }
+
+.pal-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 14px 10px; }
+.pal-section.ps-collapsed .pal-grid { display: none; }
+
+.pal-btn {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    text-decoration: none; color: #fff;
+    transition: transform .1s, box-shadow .1s;
+    position: relative;
+}
+.pal-btn:hover { transform: scale(1.1); box-shadow: 0 2px 8px rgba(0,0,0,.22); }
+.pb-current  { background: #1565c0; box-shadow: 0 0 0 3px #93c5fd; }
+.pb-answered { background: #059669; }
+.pb-review   { background: #d97706; }
+.pb-pending  { background: #cbd5e1; color: #475569; }
+.pb-review::after {
+    content: ''; position: absolute; top: -2px; right: -2px;
+    width: 8px; height: 8px; background: #ef4444;
+    border: 1.5px solid #fff; border-radius: 50%;
+}
+
+/* Sidebar submit footer */
+.sidebar-footer {
+    flex-shrink: 0;
+    padding: 10px 14px;
+    border-top: 1px solid #e4e8ef;
+}
+.sidebar-footer .xbtn-submit { width: 100%; justify-content: center; }
+
+/* ── MOBILE ─────────────────────────────── */
+@media (max-width: 768px) {
+    body { overflow: auto; }
+    .exam-shell { height: auto; overflow: visible; }
+    .exam-body  { flex-direction: column; overflow: visible; }
+    .exam-sidebar { width: 100%; border-left: none; border-top: 1px solid #e4e8ef; }
+    .question-panel { padding: 14px 12px 32px; }
+    .q-card { padding: 18px 14px; border-radius: 12px; }
+    .q-content { font-size: 15px; }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+{# Zero out page-container padding so exam fills full width #}
+<style>.page-container { padding: 0 !important; }</style>
+
+<div class="exam-shell">
+
+    <!-- ══════════════════════════════════════
+         TOP BAR — Subject tabs + Timer
+    ══════════════════════════════════════ -->
+    <div class="exam-topbar">
+
+        {% for subj_name, grp in subject_groups.items %}
+            {% if not forloop.first %}<div class="tab-divider"></div>{% endif %}
+            <a class="subj-tab {% if subj_name == active_subject %}active{% endif %}"
+               href="?q={{ grp.items.0.index }}"
+               data-subj="{{ subj_name }}">
+                {{ subj_name }}
+                <span class="subj-tab-badge">{{ grp.total }}</span>
+            </a>
+        {% endfor %}
+
+        <div class="topbar-right">
+            <div class="timer-pill" id="timerPill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/>
+                </svg>
+                <span id="timerDisplay">--:--</span>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         BODY
+    ══════════════════════════════════════ -->
+    <div class="exam-body">
+
+        <!-- ── QUESTION PANEL ─────────────── -->
+        <div class="question-panel">
+            <div class="q-card">
+
+                <!-- Meta -->
+                <div class="q-meta">
+                    <div class="q-badges">
+                        <span class="badge b-num">Q{{ index }} / {{ total }}</span>
+                        <span class="badge b-subj">{{ question.subject.name }}</span>
+                        <span class="badge b-code">{{ question.subject.subject_code }}</span>
+                        {% if question.difficulty %}
+                            <span class="badge
+                                {% if question.difficulty == 'easy' %}b-easy
+                                {% elif question.difficulty == 'hard' %}b-hard
+                                {% else %}b-medium{% endif %}">
+                                {{ question.difficulty|capfirst }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <span class="badge
+                        {% if saved_answer and saved_answer.is_marked_for_review %}b-review
+                        {% elif saved_answer and saved_answer.selected_option %}b-answered
+                        {% else %}b-pending{% endif %}">
+                        {% if saved_answer and saved_answer.is_marked_for_review %}⊙ Marked for Review
+                        {% elif saved_answer and saved_answer.selected_option %}✓ Answered
+                        {% else %}○ Not Answered{% endif %}
+                    </span>
+                </div>
+
+                <hr class="q-divider">
+
+                <!-- Question text (KaTeX renders $...$  $$...$$ etc.) -->
+                <div class="q-content">{{ question.content|safe }}</div>
+
+                <!-- ── FORM ──────────────────── -->
+                <form method="POST" id="examForm">
+                    {% csrf_token %}
+
+                    <div class="options-grid">
+                        {% for opt, text in options %}
+                        <label class="option-row {% if saved_answer and saved_answer.selected_option == opt %}opt-selected{% endif %}"
+                               data-val="{{ opt }}">
+                            <input type="radio" name="answer" value="{{ opt }}" class="sr-only"
+                                {% if saved_answer and saved_answer.selected_option == opt %}checked{% endif %}>
+                            <span class="opt-bubble">{{ opt|upper }}</span>
+                            <span class="opt-text">{{ text|safe }}</span>
+                            <span class="opt-check">✓</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="action-bar">
+                        <button type="submit" name="action" value="prev"
+                                class="xbtn xbtn-ghost"
+                                {% if index == 1 %}disabled{% endif %}>
+                            ← Prev
+                        </button>
+                        <button type="submit" name="action" value="clear"
+                                class="xbtn xbtn-clear">
+                            ✕ Clear
+                        </button>
+                        <button type="submit" name="action" value="review_next"
+                                class="xbtn xbtn-review">
+                            ⊙ Mark &amp; Next
+                        </button>
+                        <div class="spacer"></div>
+                        <button type="submit" name="action" value="next"
+                                class="xbtn xbtn-next">
+                            Save &amp; Next →
+                        </button>
+                    </div>
+
+                </form>
+
+            </div><!-- /q-card -->
+        </div><!-- /question-panel -->
+
+
+        <!-- ── SIDEBAR ────────────────────── -->
+        <div class="exam-sidebar">
+
+            <!-- Legend -->
+            <div class="sidebar-legend">
+                <div class="leg-item"><div class="leg-dot leg-answered"></div>Answered</div>
+                <div class="leg-item"><div class="leg-dot leg-review"></div>Review</div>
+                <div class="leg-item"><div class="leg-dot leg-current"></div>Current</div>
+                <div class="leg-item"><div class="leg-dot leg-pending"></div>Pending</div>
+            </div>
+
+            <!-- Summary counts -->
+            <div class="sidebar-summary">
+                <div class="sum-chip">
+                    <span class="sv sv-green">{{ total_answered }}</span>
+                    <span class="sl">Done</span>
+                </div>
+                <div class="sum-chip">
+                    <span class="sv sv-amber">{{ total_review }}</span>
+                    <span class="sl">Review</span>
+                </div>
+                <div class="sum-chip">
+                    <span class="sv sv-grey">{{ total_pending }}</span>
+                    <span class="sl">Pending</span>
+                </div>
+            </div>
+
+            <!-- Subject-grouped palette -->
+            <div class="sidebar-palette">
+                {% for subj_name, grp in subject_groups.items %}
+                <div class="pal-section {% if subj_name == active_subject %}ps-active{% endif %}"
+                     id="ps-{{ grp.code }}">
+
+                    <div class="pal-sec-hd" onclick="togglePalSection('ps-{{ grp.code }}')">
+                        <span class="pal-sec-name">
+                            <span class="code-pill">{{ grp.code }}</span>
+                            {{ subj_name }}
+                        </span>
+                        <div class="pal-sec-right">
+                            {% if grp.answered > 0 %}
+                                <span class="psm psm-a">{{ grp.answered }}/{{ grp.total }}</span>
+                            {% endif %}
+                            {% if grp.review > 0 %}
+                                <span class="psm psm-r">{{ grp.review }}R</span>
+                            {% endif %}
+                            <span class="pal-chevron">▾</span>
+                        </div>
+                    </div>
+
+                    <div class="pal-grid">
+                        {% for item in grp.items %}
+                        <a href="?q={{ item.index }}"
+                           class="pal-btn
+                           {% if item.current %}pb-current
+                           {% elif item.review %}pb-review
+                           {% elif item.answered %}pb-answered
+                           {% else %}pb-pending{% endif %}"
+                           title="Q{{ item.number }} — {{ subj_name }}">
+                            {{ item.number }}
+                        </a>
+                        {% endfor %}
+                    </div>
+
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Submit -->
+            <div class="sidebar-footer">
+                <button type="button" onclick="confirmSubmit()" class="xbtn xbtn-submit">
+                    Submit Test
+                </button>
+            </div>
+
+        </div><!-- /exam-sidebar -->
+
+    </div><!-- /exam-body -->
+
+</div><!-- /exam-shell -->
+
+
+<!-- Hidden submit form — used by timer expiry and sidebar submit button -->
+<form method="POST" id="submitForm" style="display:none;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="submit">
+</form>
+{% endblock %}
+
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+    "use strict";
+
+    /* ── KaTeX ──────────────────────────── */
+    if (typeof renderMathInElement !== 'undefined') {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: '$$',  right: '$$',  display: true  },
+                { left: '\\[', right: '\\]', display: true  },
+                { left: '$',   right: '$',   display: false },
+                { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false,
+            errorColor: '#c62828'
+        });
+    }
+
+    /* ── Option click ───────────────────── */
+    document.querySelectorAll('.option-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+            document.querySelectorAll('.option-row').forEach(function (r) {
+                r.classList.remove('opt-selected');
+            });
+            this.classList.add('opt-selected');
+            this.querySelector('input[type=radio]').checked = true;
+        });
+    });
+
+    /* ── Timer ──────────────────────────── */
+    var TOTAL     = {{ remaining_time }};
+    var remaining = TOTAL;
+    var pill      = document.getElementById('timerPill');
+    var display   = document.getElementById('timerDisplay');
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function fmt(s) {
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
+        return h > 0 ? (h + ':' + pad(m) + ':' + pad(sec)) : (pad(m) + ':' + pad(sec));
+    }
+
+    function tick() {
+        if (remaining <= 0) {
+            display.textContent = '00:00';
+            clearInterval(interval);
+            alert('Time is up! Submitting your test now.');
+            document.getElementById('submitForm').submit();
+            return;
+        }
+        display.textContent = fmt(remaining);
+        if (remaining <= 60)       pill.className = 'timer-pill danger';
+        else if (remaining <= 300) pill.className = 'timer-pill warning';
+        remaining--;
+    }
+    tick();
+    var interval = setInterval(tick, 1000);
+
+    /* ── Palette section toggle ─────────── */
+    window.togglePalSection = function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('ps-collapsed');
+    };
+
+    /* ── Submit confirm ─────────────────── */
+    window.confirmSubmit = function () {
+        if (confirm('Submit the test?\n\nYou cannot go back after submitting.')) {
+            document.getElementById('submitForm').submit();
+        }
+    };
+
+    /* ── Auto-scroll active palette btn ─── */
+    var cur = document.querySelector('.pal-btn.pb-current');
+    if (cur) cur.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    /* ── Auto-scroll active subject tab ─── */
+    var tab = document.querySelector('.subj-tab.active');
+    if (tab) tab.scrollIntoView({ behavior: 'smooth', inline: 'nearest' });
+
+}());
+</script>
+{% endblock %}

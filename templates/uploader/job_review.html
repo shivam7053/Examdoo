@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+{% block title %}Review Questions · ExamPortal{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+/* ── Page layout ───────────────────────────── */
+.review-wrap { display: flex; gap: 20px; align-items: flex-start; }
+.review-main { flex: 1; min-width: 0; }
+.review-side { width: 260px; flex-shrink: 0; position: sticky; top: 80px; }
+
+/* ── Top summary bar ───────────────────────── */
+.summary-bar {
+    display: flex; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+.sb-stat { text-align: center; }
+.sb-val  { font-size: 22px; font-weight: 700; display: block; }
+.sb-lbl  { font-size: 11px; font-weight: 600; text-transform: uppercase;
+           letter-spacing: .4px; color: var(--text-400); }
+.sb-div  { width: 1px; height: 32px; background: var(--border-soft); }
+.sb-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ── Test meta card ────────────────────────── */
+.meta-card {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    padding: 18px 20px; margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+}
+.meta-card .mc-title {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase;
+    color: var(--text-400); margin-bottom: 12px;
+}
+.meta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.meta-field { flex: 1; min-width: 140px; }
+.meta-field label { font-size: 12px; font-weight: 600; color: var(--text-500);
+                    display: block; margin-bottom: 4px; }
+.meta-input {
+    width: 100%; border: 1.5px solid var(--border-mid);
+    border-radius: 8px; padding: 8px 10px;
+    font-size: 13.5px; font-family: 'Inter', sans-serif;
+    color: var(--text-900); background: #fff;
+    transition: border-color .2s;
+}
+.meta-input:focus { border-color: var(--brand-600); outline: none;
+                    box-shadow: 0 0 0 3px rgba(25,118,210,.08); }
+select.meta-input { appearance: auto; cursor: pointer; }
+
+/* ── Question cards ────────────────────────── */
+.q-review-card {
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s;
+    position: relative;
+}
+.q-review-card.qc-error   { border-color: #fca5a5; background: #fff8f8; }
+.q-review-card.qc-skipped { opacity: .55; }
+
+.qc-header {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.qc-num {
+    font-size: 11.5px; font-weight: 700;
+    background: var(--brand-50); color: var(--brand-700);
+    border-radius: 6px; padding: 3px 9px;
+}
+.qc-err-badge {
+    font-size: 11px; font-weight: 700;
+    background: var(--red-bg); color: var(--red-text);
+    border-radius: 6px; padding: 3px 9px;
+}
+.qc-approve {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--text-700);
+    cursor: pointer;
+}
+.qc-approve input[type=checkbox] {
+    width: 17px; height: 17px; cursor: pointer; accent-color: var(--brand-600);
+}
+
+/* Fields inside question card */
+.qf-label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .4px;
+    color: var(--text-400); margin-bottom: 4px;
+}
+.qf-input {
+    width: 100%; border: 1.5px solid var(--border-soft);
+    border-radius: 8px; padding: 8px 10px;
+    font-size: 13.5px; font-family: 'Inter', sans-serif;
+    color: var(--text-900); background: var(--surface-1);
+    resize: vertical; transition: border-color .2s, background .2s;
+    box-sizing: border-box;
+}
+.qf-input:focus {
+    border-color: var(--brand-600); outline: none;
+    background: #fff; box-shadow: 0 0 0 3px rgba(25,118,210,.08);
+}
+.qf-mb { margin-bottom: 10px; }
+
+.opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+.opt-field { display: flex; align-items: center; gap: 6px; }
+.opt-letter {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--surface-2); color: var(--text-500);
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+
+.correct-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+.correct-row label { font-size: 12px; font-weight: 600; color: var(--text-500); }
+.correct-select {
+    border: 1.5px solid var(--border-mid); border-radius: 7px;
+    padding: 5px 10px; font-size: 13px; font-family: 'Inter', sans-serif;
+    background: #fff; color: var(--text-900); cursor: pointer;
+}
+.diff-select {
+    border: 1.5px solid var(--border-mid); border-radius: 7px;
+    padding: 5px 10px; font-size: 13px; font-family: 'Inter', sans-serif;
+    background: #fff; color: var(--text-900); cursor: pointer;
+}
+
+/* ── Sidebar ───────────────────────────────── */
+.side-card {
+    background: #fff; border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    padding: 16px; margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.side-card-title {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase;
+    color: var(--text-400); margin-bottom: 12px;
+}
+.mini-palette { display: flex; flex-wrap: wrap; gap: 5px; }
+.mp-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    text-decoration: none; transition: transform .1s;
+    color: #fff;
+}
+.mp-btn:hover { transform: scale(1.1); }
+.mp-ok   { background: var(--brand-600); }
+.mp-err  { background: var(--red-mid); }
+.mp-skip { background: #cbd5e1; color: var(--text-600); }
+
+/* Buttons */
+.xbtn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 9px 18px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600;
+    border: none; cursor: pointer; text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    transition: opacity .15s, transform .1s;
+}
+.xbtn:active { transform: scale(.97); }
+.xbtn-primary { background: var(--brand-600); color: #fff; }
+.xbtn-primary:hover { background: var(--brand-800); }
+.xbtn-success { background: #059669; color: #fff; }
+.xbtn-success:hover { background: #047857; }
+.xbtn-outline { background: #fff; border: 1.5px solid var(--border-mid); color: var(--text-700); }
+.xbtn-outline:hover { background: var(--surface-2); }
+.xbtn-ghost { background: var(--surface-2); color: var(--text-700); }
+.xbtn-ghost:hover { background: var(--border-soft); }
+
+@media (max-width: 860px) {
+    .review-wrap { flex-direction: column; }
+    .review-side { width: 100%; position: static; }
+    .opts-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="POST" id="reviewForm">
+{% csrf_token %}
+<input type="hidden" name="action" value="save_and_continue">
+
+<!-- Hidden list of all question IDs -->
+{% for q in questions %}
+<input type="hidden" name="question_ids" value="{{ q.id }}">
+{% endfor %}
+
+<div style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <a href="{% url 'uploader:job_list' %}"
+           style="font-size:13px;color:var(--text-500);text-decoration:none;
+                  display:flex;align-items:center;gap:4px;">
+            <i class="material-icons" style="font-size:15px;">arrow_back</i>History
+        </a>
+    </div>
+    <h4 style="font-size:22px;font-weight:700;color:var(--text-900);margin:0 0 4px;">
+        Review Extracted Questions
+    </h4>
+    <p style="font-size:14px;color:var(--text-500);margin:0;">
+        {{ job.file_name }} &nbsp;·&nbsp;
+        {{ questions|length }} question{{ questions|length|pluralize }} extracted
+    </p>
+</div>
+
+<!-- Summary bar -->
+<div class="summary-bar">
+    <div class="sb-stat">
+        <span class="sb-val" style="color:var(--brand-600);">{{ questions|length }}</span>
+        <span class="sb-lbl">Extracted</span>
+    </div>
+    <div class="sb-div"></div>
+    <div class="sb-stat">
+        <span class="sb-val" style="color:var(--green-text);">{{ approved_count }}</span>
+        <span class="sb-lbl">Approved</span>
+    </div>
+    {% if error_count %}
+    <div class="sb-div"></div>
+    <div class="sb-stat">
+        <span class="sb-val" style="color:var(--red-text);">{{ error_count }}</span>
+        <span class="sb-lbl">Need Review</span>
+    </div>
+    {% endif %}
+    <div class="sb-actions">
+        <button type="button" onclick="selectAll(true)"  class="xbtn xbtn-ghost" style="padding:7px 12px;font-size:12px;">✓ All</button>
+        <button type="button" onclick="selectAll(false)" class="xbtn xbtn-ghost" style="padding:7px 12px;font-size:12px;">✗ None</button>
+    </div>
+</div>
+
+<div class="review-wrap">
+
+    <!-- ── MAIN ─────────────────────────── -->
+    <div class="review-main">
+
+        <!-- Test meta -->
+        <div class="meta-card">
+            <div class="mc-title">Test Details</div>
+            <div class="meta-row">
+                <div class="meta-field" style="flex:2;">
+                    <label>Title *</label>
+                    <input type="text" name="test_title" class="meta-input"
+                           value="{{ job.test_title }}" required>
+                </div>
+                <div class="meta-field">
+                    <label>Duration (min)</label>
+                    <input type="number" name="test_duration" class="meta-input"
+                           value="{{ job.test_duration }}" min="1" max="300">
+                </div>
+            </div>
+            <div class="meta-row" style="margin-top:8px;">
+                <div class="meta-field" style="flex:1;">
+                    <label>Subject *</label>
+                    <select name="subject_id" class="meta-input browser-default" required>
+                        {% for s in subjects %}
+                        <option value="{{ s.id }}" {% if s.id == job.subject_id %}selected{% endif %}>
+                            {{ s.name }} ({{ s.subject_code }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="meta-field" style="flex:2;">
+                    <label>Description</label>
+                    <input type="text" name="test_description" class="meta-input"
+                           value="{{ job.test_description }}">
+                </div>
+            </div>
+        </div>
+
+        <!-- Question cards -->
+        {% for q in questions %}
+        <div class="q-review-card {% if q.has_error %}qc-error{% endif %} {% if not q.is_approved %}qc-skipped{% endif %}"
+             id="qcard-{{ q.id }}">
+
+            <!-- Header -->
+            <div class="qc-header">
+                <span class="qc-num">Q{{ forloop.counter }}</span>
+                {% if q.has_error %}
+                <span class="qc-err-badge">⚠ {{ q.error_note|default:"Check this question" }}</span>
+                {% endif %}
+
+                <span class="q-diff-badge
+                    {% if q.difficulty == 'easy' %}diff-easy
+                    {% elif q.difficulty == 'hard' %}diff-hard
+                    {% else %}diff-med{% endif %}"
+                    style="font-size:11px;font-weight:600;border-radius:6px;padding:3px 9px;
+                    {% if q.difficulty == 'easy' %}background:#d1fae5;color:#065f46;
+                    {% elif q.difficulty == 'hard' %}background:#fee2e2;color:#991b1b;
+                    {% else %}background:#fef3c7;color:#92400e;{% endif %}">
+                    {{ q.difficulty|capfirst }}
+                </span>
+
+                <label class="qc-approve">
+                    <input type="checkbox" name="approved_{{ q.id }}"
+                           id="chk-{{ q.id }}"
+                           {% if q.is_approved %}checked{% endif %}
+                           onchange="toggleCard({{ q.id }}, this.checked)">
+                    Include
+                </label>
+            </div>
+
+            <!-- Content -->
+            <div class="qf-mb">
+                <div class="qf-label">Question</div>
+                <textarea name="content_{{ q.id }}" class="qf-input" rows="3">{{ q.content }}</textarea>
+            </div>
+
+            <!-- Options -->
+            <div class="opts-grid qf-mb">
+                <div class="opt-field">
+                    <span class="opt-letter">A</span>
+                    <input type="text" name="option_a_{{ q.id }}" class="qf-input"
+                           value="{{ q.option_a }}" placeholder="Option A">
+                </div>
+                <div class="opt-field">
+                    <span class="opt-letter">B</span>
+                    <input type="text" name="option_b_{{ q.id }}" class="qf-input"
+                           value="{{ q.option_b }}" placeholder="Option B">
+                </div>
+                <div class="opt-field">
+                    <span class="opt-letter">C</span>
+                    <input type="text" name="option_c_{{ q.id }}" class="qf-input"
+                           value="{{ q.option_c }}" placeholder="Option C">
+                </div>
+                <div class="opt-field">
+                    <span class="opt-letter">D</span>
+                    <input type="text" name="option_d_{{ q.id }}" class="qf-input"
+                           value="{{ q.option_d }}" placeholder="Option D">
+                </div>
+            </div>
+
+            <!-- Correct + difficulty + solution -->
+            <div class="correct-row">
+                <label>Correct Answer:</label>
+                <select name="correct_{{ q.id }}" class="correct-select browser-default">
+                    <option value="a" {% if q.correct_answer == 'a' %}selected{% endif %}>A</option>
+                    <option value="b" {% if q.correct_answer == 'b' %}selected{% endif %}>B</option>
+                    <option value="c" {% if q.correct_answer == 'c' %}selected{% endif %}>C</option>
+                    <option value="d" {% if q.correct_answer == 'd' %}selected{% endif %}>D</option>
+                </select>
+
+                <label style="margin-left:12px;">Difficulty:</label>
+                <select name="difficulty_{{ q.id }}" class="diff-select browser-default">
+                    <option value="easy"   {% if q.difficulty == 'easy'   %}selected{% endif %}>Easy</option>
+                    <option value="medium" {% if q.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="hard"   {% if q.difficulty == 'hard'   %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+
+            <div>
+                <div class="qf-label">Solution / Explanation</div>
+                <textarea name="solution_{{ q.id }}" class="qf-input" rows="2"
+                          placeholder="Optional explanation…">{{ q.solution }}</textarea>
+            </div>
+
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:60px 20px;color:var(--text-400);">
+            No questions were extracted. Try re-uploading with a clearer document.
+        </div>
+        {% endfor %}
+
+    </div><!-- /review-main -->
+
+
+    <!-- ── SIDEBAR ──────────────────────── -->
+    <div class="review-side">
+
+        <!-- Action buttons -->
+        <div class="side-card">
+            <div class="side-card-title">Actions</div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="submit" name="action" value="save_and_continue"
+                        class="xbtn xbtn-success" style="justify-content:center;">
+                    <i class="material-icons" style="font-size:16px;">check_circle</i>
+                    Save &amp; Import Test
+                </button>
+
+                <button type="submit" name="action" value="save"
+                        class="xbtn xbtn-outline" style="justify-content:center;">
+                    <i class="material-icons" style="font-size:16px;">save</i>
+                    Save Draft
+                </button>
+
+                <button type="submit" name="action" value="re_parse"
+                        class="xbtn xbtn-ghost" style="justify-content:center;"
+                        onclick="return confirm('Re-parse will discard all edits. Continue?')">
+                    <i class="material-icons" style="font-size:16px;">refresh</i>
+                    Re-parse File
+                </button>
+            </div>
+
+            <div style="margin-top:12px;font-size:12px;color:var(--text-400);line-height:1.6;">
+                Only <strong>checked</strong> questions will be imported.
+            </div>
+        </div>
+
+        <!-- Mini palette -->
+        <div class="side-card">
+            <div class="side-card-title">Questions</div>
+            <div class="mini-palette">
+                {% for q in questions %}
+                <a href="#qcard-{{ q.id }}"
+                   class="mp-btn {% if q.has_error %}mp-err{% elif q.is_approved %}mp-ok{% else %}mp-skip{% endif %}"
+                   title="Q{{ forloop.counter }}">
+                    {{ forloop.counter }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="side-card" style="padding:12px 16px;">
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;color:var(--text-500);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:12px;height:12px;border-radius:3px;background:var(--brand-600);flex-shrink:0;"></span>Approved
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:12px;height:12px;border-radius:3px;background:var(--red-mid);flex-shrink:0;"></span>Needs fix
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:12px;height:12px;border-radius:3px;background:#cbd5e1;flex-shrink:0;"></span>Excluded
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+    if (typeof renderMathInElement !== 'undefined') {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true  },
+                { left: '$',  right: '$',  display: false }
+            ],
+            throwOnError: false
+        });
+    }
+
+    window.toggleCard = function (qid, checked) {
+        var card = document.getElementById('qcard-' + qid);
+        if (card) {
+            card.classList.toggle('qc-skipped', !checked);
+        }
+    };
+
+    window.selectAll = function (state) {
+        document.querySelectorAll('input[type=checkbox]').forEach(function (cb) {
+            cb.checked = state;
+            var qid = cb.id.replace('chk-', '');
+            var card = document.getElementById('qcard-' + qid);
+            if (card) card.classList.toggle('qc-skipped', !state);
+        });
+    };
+}());
+</script>
+{% endblock %}

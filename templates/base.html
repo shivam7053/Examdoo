@@ -8,252 +8,402 @@
     <!-- ══ Materialize CSS ══ -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
 
-    <!-- ══ Material Icons ══ -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- ══ Material Icons — jsdelivr CDN (no Google dependency) ══
+         Fixes icons in restricted/school networks.
+         Google Fonts is listed as a secondary fallback only.
+    ══ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/material-icons@1.13.12/iconfont/material-icons.min.css">
 
-    <!-- ══ Google Font ══ -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ══ Inter font + Material Symbols (newer icons: rocket_launch etc.) ══ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
 
-    <!-- ══ KaTeX CSS ══ (load CSS first, always) -->
+    <!-- ══ KaTeX CSS — must load before KaTeX JS ══ -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 
-    <!-- ══ Base Styles ══ -->
     <style>
-        /* ── Reset / Base ──────────────────────── */
-        *, *::before, *::after { box-sizing: border-box; }
-
+        /* ─────────────────────────────────────────
+           DESIGN TOKENS
+        ───────────────────────────────────────── */
         :root {
-            --blue-dark:   #0d47a1;
-            --blue-mid:    #1565c0;
-            --blue-light:  #1976d2;
-            --surface:     #f8f9fb;
-            --card-bg:     #ffffff;
-            --border:      #e8ecf0;
-            --text-main:   #1a1a2e;
-            --text-muted:  #6b7280;
-            --nav-h:       64px;
+            --brand-900: #042C53;
+            --brand-800: #0C447C;
+            --brand-700: #185FA5;
+            --brand-600: #1976d2;
+            --brand-500: #378ADD;
+            --brand-100: #B5D4F4;
+            --brand-50:  #E6F1FB;
+
+            --surface-0:   #ffffff;
+            --surface-1:   #f8f9fb;
+            --surface-2:   #f0f2f5;
+            --border-soft: #e4e8ef;
+            --border-mid:  #cdd3dc;
+
+            --text-900: #0f172a;
+            --text-700: #334155;
+            --text-500: #64748b;
+            --text-300: #94a3b8;
+
+            --green-bg:   #ecfdf5; --green-text: #065f46; --green-mid: #10b981;
+            --red-bg:     #fef2f2; --red-text:   #991b1b; --red-mid:   #ef4444;
+            --amber-bg:   #fffbeb; --amber-text: #92400e; --amber-mid: #f59e0b;
+
+            --nav-h:      60px;
+            --radius-sm:  8px;
+            --radius-md:  12px;
+            --radius-lg:  16px;
+            --radius-xl:  20px;
+            --shadow-sm:  0 1px 3px rgba(0,0,0,.06), 0 1px 8px rgba(0,0,0,.04);
+            --shadow-md:  0 4px 12px rgba(0,0,0,.08), 0 1px 4px rgba(0,0,0,.05);
+            --shadow-lg:  0 8px 24px rgba(0,0,0,.10), 0 2px 8px rgba(0,0,0,.06);
         }
 
+        /* ─────────────────────────────────────────
+           RESET
+        ───────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
 
         body {
             display: flex;
             min-height: 100vh;
             flex-direction: column;
-            font-family: 'Inter', 'Poppins', sans-serif;
-            background: var(--surface);
-            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            background: var(--surface-1);
+            color: var(--text-900);
             margin: 0;
+            -webkit-font-smoothing: antialiased;
         }
-
         main { flex: 1 0 auto; }
 
-        /* ── Navbar ────────────────────────────── */
+        /* ─────────────────────────────────────────
+           MATERIAL ICONS — guarantee rendering
+           whether loaded from jsdelivr or Google
+        ───────────────────────────────────────── */
+        .material-icons,
+        .material-icons-outlined,
+        .material-icons-round,
+        .material-icons-sharp {
+            font-family: 'Material Icons', 'Material Icons Outlined' !important;
+            font-style: normal;
+            font-weight: normal;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+            -webkit-font-smoothing: antialiased;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined' !important;
+            font-style: normal;
+            font-weight: normal;
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            vertical-align: middle;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─────────────────────────────────────────
+           NAVBAR
+        ───────────────────────────────────────── */
         nav {
-            height: var(--nav-h);
-            line-height: var(--nav-h);
-            background: var(--blue-dark) !important;
-            box-shadow: 0 2px 16px rgba(13,71,161,.35);
+            height: var(--nav-h) !important;
+            line-height: var(--nav-h) !important;
+            background: var(--brand-900) !important;
+            box-shadow: 0 2px 20px rgba(4,44,83,.45) !important;
             position: sticky;
             top: 0;
-            z-index: 900;
+            z-index: 999;
+            border-bottom: 1px solid rgba(255,255,255,.05);
         }
-
-        nav .nav-wrapper { height: 100%; }
+        .nav-wrapper { height: 100%; }
 
         .brand-logo {
-            font-size: 20px !important;
+            font-size: 18px !important;
             font-weight: 700 !important;
-            letter-spacing: .5px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            height: 100%;
-            padding-left: 0 !important;
-        }
-
-        .brand-logo .logo-icon {
-            width: 32px; height: 32px;
-            background: rgba(255,255,255,.15);
-            border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 16px;
-        }
-
-        /* Nav links */
-        nav ul li a {
-            font-size: 14px;
-            font-weight: 500;
-            padding: 0 14px;
-            height: var(--nav-h);
-            line-height: var(--nav-h);
             letter-spacing: .2px;
-            transition: background .2s;
-            border-radius: 0;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 9px;
+            height: 100%;
+            line-height: var(--nav-h) !important;
+            padding: 0 !important;
         }
-        nav ul li a:hover { background: rgba(255,255,255,.08); }
-
-        .nav-register-btn {
-            background: rgba(255,255,255,.15) !important;
-            border: 1px solid rgba(255,255,255,.3) !important;
-            border-radius: 8px !important;
-            margin: 12px 8px !important;
-            height: 40px !important;
-            line-height: 40px !important;
-            padding: 0 18px !important;
-            font-size: 13px !important;
-            font-weight: 600 !important;
-            transition: background .2s !important;
-        }
-        .nav-register-btn:hover { background: rgba(255,255,255,.25) !important; }
-
-        .nav-user-pill {
-            background: rgba(255,255,255,.1);
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-size: 13px;
+        .brand-icon {
+            width: 32px; height: 32px;
+            background: var(--brand-600);
+            border-radius: var(--radius-sm);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            margin: 12px 6px;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(25,118,210,.5);
         }
-        .nav-user-pill .material-icons { font-size: 16px; }
+        .brand-icon svg { width: 17px; height: 17px; fill: #fff; }
 
-        /* ── Breadcrumb / Page header area ─────── */
-        .page-header {
-            background: var(--card-bg);
-            border-bottom: 1px solid var(--border);
-            padding: 0;
+        nav ul li a {
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            font-family: 'Inter', sans-serif !important;
+            padding: 0 11px !important;
+            height: var(--nav-h) !important;
+            line-height: var(--nav-h) !important;
+            color: rgba(255,255,255,.82) !important;
+            transition: color .2s, background .2s !important;
+            display: flex !important;
+            align-items: center;
+            gap: 5px;
+        }
+        nav ul li a:hover {
+            color: #fff !important;
+            background: rgba(255,255,255,.07) !important;
+        }
+        nav ul li a .material-icons { font-size: 16px !important; }
+
+        .nav-user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 20px;
+            padding: 5px 13px 5px 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            cursor: default;
+            margin: 0 4px;
+        }
+        .nav-avatar {
+            width: 24px; height: 24px;
+            background: var(--brand-500);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; font-weight: 700; color: #fff;
+            flex-shrink: 0;
         }
 
-        /* ── Container ─────────────────────────── */
-        .page-container { padding: 24px 0 48px; }
-
-        /* ── Cards ─────────────────────────────── */
-        .card {
-            border-radius: 16px !important;
-            box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06) !important;
-            border: 1px solid var(--border);
-            background: var(--card-bg) !important;
-            transition: box-shadow .2s, transform .2s;
-        }
-        .card:hover {
-            box-shadow: 0 4px 8px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.1) !important;
-            transform: translateY(-2px);
-        }
-        .card .card-content { padding: 24px 28px !important; }
-        .card .card-title {
-            font-size: 17px !important;
+        .nav-cta {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: var(--brand-600) !important;
+            border-radius: var(--radius-sm) !important;
+            margin: 11px 4px !important;
+            height: 36px !important;
+            line-height: 36px !important;
+            padding: 0 15px !important;
+            font-size: 13px !important;
             font-weight: 600 !important;
-            color: var(--text-main) !important;
-            margin-bottom: 16px !important;
+            color: #fff !important;
+            transition: background .2s !important;
+        }
+        .nav-cta:hover { background: var(--brand-700) !important; color: #fff !important; }
+
+        /* ─────────────────────────────────────────
+           SIDENAV (MOBILE)
+        ───────────────────────────────────────── */
+        .sidenav {
+            border-radius: 0 var(--radius-xl) var(--radius-xl) 0 !important;
+            box-shadow: 6px 0 32px rgba(0,0,0,.2) !important;
+            padding-top: 0 !important;
+            overflow: hidden;
+        }
+        .sidenav-hd {
+            background: var(--brand-900);
+            padding: 22px 18px 18px;
+            margin-bottom: 6px;
+        }
+        .sidenav li > a {
+            font-family: 'Inter', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            color: var(--text-700) !important;
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            border-radius: var(--radius-sm) !important;
+            margin: 2px 10px !important;
+            padding: 0 12px !important;
+            height: 44px;
+            transition: background .15s, color .15s !important;
+        }
+        .sidenav li > a:hover {
+            background: var(--brand-50) !important;
+            color: var(--brand-700) !important;
+        }
+        .sidenav li > a .material-icons { font-size: 18px !important; color: var(--text-500) !important; }
+        .sidenav li > a:hover .material-icons { color: var(--brand-600) !important; }
+        .snav-divider {
+            border-top: 1px solid var(--border-soft);
+            margin: 6px 16px;
         }
 
-        /* ── Buttons ───────────────────────────── */
-        .btn, .btn-flat, .btn-large {
-            border-radius: 10px !important;
+        /* ─────────────────────────────────────────
+           CARDS
+        ───────────────────────────────────────── */
+        .card {
+            border-radius: var(--radius-lg) !important;
+            box-shadow: var(--shadow-sm) !important;
+            border: 1px solid var(--border-soft) !important;
+            background: var(--surface-0) !important;
+            transition: box-shadow .25s, transform .25s !important;
+        }
+        .card.hoverable:hover {
+            box-shadow: var(--shadow-lg) !important;
+            transform: translateY(-3px) !important;
+        }
+        .card .card-content { padding: 24px 26px !important; }
+        .card .card-action {
+            border-top: 1px solid var(--border-soft) !important;
+            padding: 12px 20px !important;
+            background: var(--surface-1) !important;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
+        }
+        .card .card-title {
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            font-family: 'Inter', sans-serif !important;
+            color: var(--text-900) !important;
+            line-height: 1.35 !important;
+            display: block;
+            margin-bottom: 6px !important;
+        }
+
+        /* ─────────────────────────────────────────
+           BUTTONS
+        ───────────────────────────────────────── */
+        .btn, .btn-large, .btn-flat {
+            border-radius: var(--radius-sm) !important;
             text-transform: none !important;
             font-family: 'Inter', sans-serif !important;
             font-weight: 600 !important;
-            font-size: 14px !important;
-            letter-spacing: .3px !important;
+            font-size: 13.5px !important;
+            letter-spacing: .2px !important;
             box-shadow: none !important;
             transition: opacity .15s, transform .1s, background .2s !important;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 5px;
         }
-        .btn:hover   { opacity: .92; }
-        .btn:active  { transform: scale(.97) !important; }
+        .btn:not(:disabled):hover  { opacity: .9; }
+        .btn:not(:disabled):active { transform: scale(.97) !important; }
+        .btn.blue  { background: var(--brand-600) !important; }
+        .btn.green { background: #059669 !important; }
+        .btn.red   { background: var(--red-mid)   !important; }
 
-        /* Primary (blue) */
-        .btn.blue, .btn[class*="blue darken"] {
-            background: var(--blue-mid) !important;
-        }
-
-        /* ── Form inputs ────────────────────────── */
-        input[type=text], input[type=email], input[type=password],
-        input[type=number], textarea, select {
-            border-radius: 10px !important;
-        }
-        input:focus, textarea:focus { border-color: var(--blue-mid) !important; }
-
-        /* ── Chips / badges ─────────────────────── */
-        .chip {
-            border-radius: 8px !important;
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            letter-spacing: .3px;
-        }
-
-        /* ── Tables ─────────────────────────────── */
-        table.highlight tbody tr:hover { background: #f0f7ff !important; }
-        table thead tr { border-bottom: 2px solid var(--border) !important; }
+        /* ─────────────────────────────────────────
+           TABLES
+        ───────────────────────────────────────── */
+        table.highlight tbody tr:hover { background: var(--brand-50) !important; }
+        table thead tr { background: var(--surface-2); border-bottom: 2px solid var(--border-mid) !important; }
         table th {
-            font-size: 12px !important;
+            font-size: 11.5px !important;
             font-weight: 600 !important;
-            color: var(--text-muted) !important;
+            color: var(--text-500) !important;
             text-transform: uppercase !important;
-            letter-spacing: .5px !important;
+            letter-spacing: .6px !important;
+            padding: 14px 16px !important;
         }
-        table td { font-size: 14px !important; }
+        table td { font-size: 14px !important; padding: 12px 16px !important; color: var(--text-700); }
 
-        /* ── Sidenav ────────────────────────────── */
-        .sidenav {
-            border-radius: 0 16px 16px 0 !important;
-            box-shadow: 4px 0 24px rgba(0,0,0,.15) !important;
+        /* ─────────────────────────────────────────
+           FLASH MESSAGES
+        ───────────────────────────────────────── */
+        .flash-msg {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px; font-weight: 500;
+            margin-bottom: 10px;
+            animation: slideDown .3s ease;
         }
-        .sidenav li > a {
-            font-size: 15px;
-            font-weight: 500;
-            border-radius: 10px;
-            margin: 4px 12px;
-            padding-left: 16px !important;
-        }
-        .sidenav li > a:hover { background: #f0f7ff; color: var(--blue-mid); }
+        .flash-msg .material-icons { font-size: 18px; flex-shrink: 0; }
+        .flash-msg.success { background: var(--green-bg); color: var(--green-text); border-left: 3px solid var(--green-mid); }
+        .flash-msg.error   { background: var(--red-bg);   color: var(--red-text);   border-left: 3px solid var(--red-mid);   }
+        .flash-msg.info    { background: var(--brand-50);  color: var(--brand-800);  border-left: 3px solid var(--brand-600); }
+        .flash-msg.warning { background: var(--amber-bg); color: var(--amber-text); border-left: 3px solid var(--amber-mid); }
+        @keyframes slideDown { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: none; } }
 
-        /* ── Footer ─────────────────────────────── */
+        /* ─────────────────────────────────────────
+           PAGE CONTAINER
+        ───────────────────────────────────────── */
+        .page-container { padding: 28px 0 56px; }
+
+        /* ─────────────────────────────────────────
+           KATEX
+        ───────────────────────────────────────── */
+        .katex { font-size: 1.06em !important; }
+        .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 8px 0; }
+        .katex-display > .katex { text-align: left; }
+
+        /* ─────────────────────────────────────────
+           FOOTER
+        ───────────────────────────────────────── */
         footer.page-footer {
-            background: var(--blue-dark) !important;
-            padding: 32px 0 20px !important;
+            background: var(--brand-900) !important;
+            padding: 40px 0 0 !important;
+            margin-top: auto;
         }
-        footer.page-footer .footer-copyright {
-            background: rgba(0,0,0,.15) !important;
-            padding: 12px 0 !important;
-            font-size: 13px !important;
+        .footer-brand {
+            font-size: 19px; font-weight: 700; color: #fff;
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
         }
+        .footer-desc { font-size: 13px; color: rgba(255,255,255,.48); line-height: 1.7; max-width: 220px; }
+        .footer-col-title {
+            font-size: 10.5px; font-weight: 700; letter-spacing: .9px;
+            text-transform: uppercase; color: rgba(255,255,255,.32); margin-bottom: 14px;
+        }
+        .footer-links { display: flex; flex-direction: column; gap: 9px; }
         .footer-links a {
-            color: rgba(255,255,255,.75) !important;
-            margin: 0 10px;
-            font-size: 14px;
-            font-weight: 500;
+            font-size: 13.5px; font-weight: 500;
+            color: rgba(255,255,255,.62) !important;
             text-decoration: none;
+            display: flex; align-items: center; gap: 6px;
             transition: color .2s;
         }
+        .footer-links a .material-icons { font-size: 14px !important; }
         .footer-links a:hover { color: #fff !important; }
-
-        /* ── Flash messages ─────────────────────── */
-        .msg-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #43a047; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; font-size: 14px; }
-        .msg-error   { background: #ffebee; color: #c62828; border-left: 4px solid #e53935; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; font-size: 14px; }
-        .msg-info    { background: #e3f2fd; color: #1565c0; border-left: 4px solid #1976d2; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; font-size: 14px; }
-
-        /* ── KaTeX overrides ─────────────────────
-           Ensure math renders at correct size and
-           doesn't overflow on mobile.
-        ─────────────────────────────────────────── */
-        .katex { font-size: 1.05em !important; }
-        .katex-display {
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding: 4px 0;
+        .footer-badge {
+            display: inline-block;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 6px; padding: 3px 10px;
+            font-size: 11px; color: rgba(255,255,255,.42); font-weight: 500;
+            margin: 0 4px 4px 0;
         }
-        .katex-display > .katex { text-align: center; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.07);
+            margin-top: 32px; padding: 14px 0;
+            font-size: 12.5px; color: rgba(255,255,255,.3);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
 
-        /* ── Responsive ─────────────────────────── */
+        /* ─────────────────────────────────────────
+           SCROLLBAR
+        ───────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-300); }
+
+        /* ─────────────────────────────────────────
+           RESPONSIVE
+        ───────────────────────────────────────── */
         @media (max-width: 600px) {
-            .page-container { padding: 16px 0 32px; }
-            .card .card-content { padding: 16px 14px !important; }
+            .page-container { padding: 16px 0 40px; }
+            .card .card-content { padding: 16px !important; }
         }
     </style>
 
-    <!-- ══ Extra head block for child templates ══ -->
     {% block extra_head %}{% endblock %}
 </head>
 
@@ -265,84 +415,89 @@
 <nav>
     <div class="nav-wrapper container">
 
-        <!-- Brand -->
-        <a href="/" class="brand-logo">
-            <span class="logo-icon">✎</span>
+        <a href="/" class="brand-logo white-text">
+            <span class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M9 3H5C3.9 3 3 3.9 3 5v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h4v4zm10-6h-4c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6h-4V5h4v4zM9 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h4v4zm5 1h2v-2h-2v2zm3-3h2v-2h-2v2zm-3-3h2v-2h-2v2zm3 3h2v-2h-2v2zm0-5h2v-2h-2v2zm-3 5h2v-2h-2v2z"/></svg>
+            </span>
             ExamPortal
         </a>
 
-        <!-- Mobile menu trigger -->
         <a href="#" data-target="mobile-menu" class="sidenav-trigger right">
-            <i class="material-icons">menu</i>
+            <i class="material-icons white-text">menu</i>
         </a>
 
-        <!-- Desktop Menu -->
-        <ul class="right hide-on-med-and-down">
+        <ul class="right hide-on-med-and-down" style="display:flex;align-items:center;height:100%;">
             {% if user.is_authenticated %}
-                <li>
-                    <a href="{% url 'test_list' %}" style="font-size:13px;">
-                        <i class="material-icons left" style="font-size:18px;margin-right:4px;">quiz</i>Tests
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'test_history' %}" style="font-size:13px;">
-                        <i class="material-icons left" style="font-size:18px;margin-right:4px;">history</i>History
-                    </a>
-                </li>
-                <li>
-                    <span class="nav-user-pill white-text">
-                        <i class="material-icons">account_circle</i>
-                        {{ user.username }}
-                    </span>
-                </li>
-                <li>
-                    <a href="/accounts/logout/" style="font-size:13px;">
-                        <i class="material-icons left" style="font-size:18px;margin-right:4px;">logout</i>Logout
-                    </a>
-                </li>
+            <li><a href="{% url 'test_list' %}">
+                <i class="material-icons">quiz</i>Tests
+            </a></li>
+            <li><a href="{% url 'test_history' %}">
+                <i class="material-icons">history</i>History
+            </a></li>
+            <li><a href="{% url 'uploader:job_list' %}">
+                <i class="material-icons">upload_file</i>Upload
+            </a></li>
+            <li style="display:flex;align-items:center;padding:0 6px;">
+                <span class="nav-user-chip">
+                    <span class="nav-avatar">{{ user.username|first|upper }}</span>
+                    {{ user.username }}
+                </span>
+            </li>
+            <li><a href="/accounts/logout/" style="color:rgba(255,255,255,.65)!important;">
+                <i class="material-icons">logout</i>Logout
+            </a></li>
             {% else %}
-                <li>
-                    <a href="/accounts/login/" style="font-size:13px;">
-                        <i class="material-icons left" style="font-size:18px;margin-right:4px;">login</i>Login
-                    </a>
-                </li>
-                <li>
-                    <a href="/accounts/register/" class="nav-register-btn white-text">
-                        Get Started
-                    </a>
-                </li>
+            <li><a href="/accounts/login/">
+                <i class="material-icons">login</i>Login
+            </a></li>
+            <li style="display:flex;align-items:center;">
+                <a href="/accounts/register/" class="nav-cta">Get Started →</a>
+            </li>
             {% endif %}
         </ul>
 
     </div>
 </nav>
 
+
 <!-- ════════════════════════════════════════
      MOBILE SIDENAV
 ════════════════════════════════════════ -->
 <ul class="sidenav" id="mobile-menu">
-    {% if user.is_authenticated %}
-        <li>
-            <div style="padding:20px 16px 12px;border-bottom:1px solid #f0f0f0;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:40px;height:40px;background:#e3f2fd;border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                        <i class="material-icons" style="color:#1565c0;font-size:22px;">account_circle</i>
-                    </div>
-                    <div>
-                        <div style="font-weight:600;font-size:15px;color:#1a1a2e;">{{ user.username }}</div>
-                        <div style="font-size:12px;color:#90a4ae;">Student</div>
-                    </div>
+    <li>
+        <div class="sidenav-hd">
+            {% if user.is_authenticated %}
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:44px;height:44px;background:var(--brand-500);border-radius:50%;
+                            display:flex;align-items:center;justify-content:center;
+                            font-size:18px;font-weight:700;color:#fff;flex-shrink:0;">
+                    {{ user.username|first|upper }}
+                </div>
+                <div>
+                    <div style="font-weight:700;font-size:15px;color:#fff;">{{ user.username }}</div>
+                    <div style="font-size:12px;color:rgba(255,255,255,.45);">Student Account</div>
                 </div>
             </div>
-        </li>
-        <li><a href="{% url 'test_list' %}"><i class="material-icons">quiz</i>Tests</a></li>
-        <li><a href="{% url 'test_history' %}"><i class="material-icons">history</i>History</a></li>
-        <li><a href="/accounts/logout/"><i class="material-icons">logout</i>Logout</a></li>
+            {% else %}
+            <div style="font-size:17px;font-weight:700;color:#fff;">ExamPortal</div>
+            {% endif %}
+        </div>
+    </li>
+
+    {% if user.is_authenticated %}
+    <li><a href="{% url 'test_list' %}"><i class="material-icons">quiz</i>Tests</a></li>
+    <li><a href="{% url 'test_history' %}"><i class="material-icons">history</i>History</a></li>
+    <li><a href="{% url 'uploader:job_list' %}"><i class="material-icons">upload_file</i>Upload</a></li>
+    <li><div class="snav-divider"></div></li>
+    <li><a href="/accounts/logout/" style="color:var(--red-text)!important;">
+        <i class="material-icons" style="color:var(--red-mid)!important;">logout</i>Logout
+    </a></li>
     {% else %}
-        <li><a href="/accounts/login/"><i class="material-icons">login</i>Login</a></li>
-        <li><a href="/accounts/register/"><i class="material-icons">person_add</i>Register</a></li>
+    <li><a href="/accounts/login/"><i class="material-icons">login</i>Login</a></li>
+    <li><a href="/accounts/register/"><i class="material-icons">person_add</i>Register</a></li>
     {% endif %}
 </ul>
+
 
 <!-- ════════════════════════════════════════
      FLASH MESSAGES
@@ -350,12 +505,19 @@
 {% if messages %}
 <div class="container" style="margin-top:16px;">
     {% for message in messages %}
-        <div class="msg-{{ message.tags }}">
-            {{ message }}
-        </div>
+    <div class="flash-msg {{ message.tags }}">
+        <i class="material-icons">
+            {% if 'success' in message.tags %}check_circle
+            {% elif 'error' in message.tags %}error
+            {% elif 'warning' in message.tags %}warning
+            {% else %}info{% endif %}
+        </i>
+        {{ message }}
+    </div>
     {% endfor %}
 </div>
 {% endif %}
+
 
 <!-- ════════════════════════════════════════
      MAIN CONTENT
@@ -366,34 +528,65 @@
     </div>
 </main>
 
+
 <!-- ════════════════════════════════════════
      FOOTER
 ════════════════════════════════════════ -->
 <footer class="page-footer">
     <div class="container">
-        <div class="row" style="margin-bottom:16px;">
-            <div class="col s12 m4">
-                <h6 style="font-weight:700;font-size:18px;margin-bottom:6px;">ExamPortal</h6>
-                <p style="font-size:13px;color:rgba(255,255,255,.65);margin:0;">
-                    Smart testing platform for modern learning.
-                </p>
+        <div class="row" style="margin-bottom:0;">
+
+            <div class="col s12 m4" style="margin-bottom:24px;">
+                <div class="footer-brand">
+                    <span class="brand-icon">
+                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M9 3H5C3.9 3 3 3.9 3 5v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6H5V5h4v4zm10-6h-4c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 6h-4V5h4v4zM9 13H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zm0 6H5v-4h4v4zm5 1h2v-2h-2v2zm3-3h2v-2h-2v2zm-3-3h2v-2h-2v2zm3 3h2v-2h-2v2zm0-5h2v-2h-2v2zm-3 5h2v-2h-2v2z"/></svg>
+                    </span>
+                    ExamPortal
+                </div>
+                <p class="footer-desc">Smart testing platform for modern learning. Full LaTeX support built in.</p>
             </div>
-            <div class="col s12 m4 center-align hide-on-small-only">
-                <p style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;">
-                    Supports LaTeX · Real-time timer · Smart analytics
-                </p>
-            </div>
-            <div class="col s12 m4 right-align">
+
+            <div class="col s6 m2 offset-m1" style="margin-bottom:24px;">
+                <div class="footer-col-title">Platform</div>
                 <div class="footer-links">
-                    <a href="/">Home</a>
-                    <a href="/accounts/login/">Login</a>
-                    <a href="/accounts/register/">Register</a>
+                    <a href="/"><i class="material-icons">home</i>Home</a>
+                    <a href="{% if user.is_authenticated %}{% url 'test_list' %}{% else %}/accounts/login/{% endif %}">
+                        <i class="material-icons">quiz</i>Tests
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'test_history' %}"><i class="material-icons">history</i>History</a>
+                    {% endif %}
                 </div>
             </div>
+
+            <div class="col s6 m2" style="margin-bottom:24px;">
+                <div class="footer-col-title">Account</div>
+                <div class="footer-links">
+                    {% if user.is_authenticated %}
+                    <a href="/accounts/logout/"><i class="material-icons">logout</i>Logout</a>
+                    {% else %}
+                    <a href="/accounts/login/"><i class="material-icons">login</i>Login</a>
+                    <a href="/accounts/register/"><i class="material-icons">person_add</i>Register</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col s12 m2 offset-m1" style="margin-bottom:24px;">
+                <div class="footer-col-title">Tech</div>
+                <div>
+                    <span class="footer-badge">LaTeX / KaTeX</span>
+                    <span class="footer-badge">Django</span>
+                    <span class="footer-badge">Timer</span>
+                    <span class="footer-badge">NTA Mode</span>
+                </div>
+            </div>
+
         </div>
-    </div>
-    <div class="footer-copyright white-text center-align">
-        © 2026 ExamPortal · Built with Django
+
+        <div class="footer-bottom">
+            <span>© 2026 ExamPortal · Built with Django &amp; KaTeX</span>
+            <span class="footer-badge">v2.0</span>
+        </div>
     </div>
 </footer>
 
@@ -401,68 +594,74 @@
 <!-- ════════════════════════════════════════
      SCRIPTS
 
-     ORDER IS CRITICAL FOR KATEX:
+     LOAD ORDER — DO NOT CHANGE:
      1. Materialize JS
-     2. KaTeX core  (NO defer — must be sync so
-        renderMathInElement is available immediately)
-     3. KaTeX auto-render (NO defer)
-     4. Init script (runs after all above are loaded)
+     2. KaTeX core      (sync, no defer)
+     3. KaTeX auto-render (sync, no defer)
+     4. Init block
+
+     WHY SYNC? defer'd scripts may not finish
+     before DOMContentLoaded fires in all
+     browsers. Sync guarantees the functions
+     exist when we call them.
 ════════════════════════════════════════ -->
-
-<!-- 1. Materialize -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
-
-<!-- 2. KaTeX core — synchronous, no defer -->
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-
-<!-- 3. KaTeX auto-render — synchronous, no defer -->
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 
-<!-- 4. Init -->
 <script>
 (function () {
-    // ── Materialize init ──────────────────────
+    "use strict";
+
+    /* Materialize */
     document.addEventListener("DOMContentLoaded", function () {
-        M.Sidenav.init(document.querySelectorAll('.sidenav'));
-        M.Tooltip.init(document.querySelectorAll('.tooltipped'));
+        M.Sidenav.init(document.querySelectorAll('.sidenav'), { edge: 'left', draggable: true });
+        M.Tooltip.init(document.querySelectorAll('.tooltipped'), { enterDelay: 300 });
         M.Dropdown.init(document.querySelectorAll('.dropdown-trigger'));
+        M.FormSelect.init(document.querySelectorAll('select'));
     });
 
-    // ── KaTeX auto-render ─────────────────────
-    // Run AFTER DOM is ready. Using 'load' event
-    // ensures KaTeX scripts are fully parsed first.
-    function runKatex() {
-        if (typeof renderMathInElement === 'undefined') return;
+    /* KaTeX — sync scripts guarantee renderMathInElement exists here.
+       Wait for DOM before traversing it. */
+    function renderKatex() {
+        if (typeof renderMathInElement === 'undefined') {
+            console.warn('[ExamPortal] KaTeX auto-render not available.');
+            return;
+        }
         renderMathInElement(document.body, {
             delimiters: [
-                // Display math (block)
                 { left: '$$',  right: '$$',  display: true  },
                 { left: '\\[', right: '\\]', display: true  },
-                // Inline math
                 { left: '$',   right: '$',   display: false },
-                { left: '\\(', right: '\\)', display: false },
+                { left: '\\(', right: '\\)', display: false }
             ],
-            // Don't crash the whole page on bad LaTeX
             throwOnError: false,
-            // Render math inside these elements too
-            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
-            // Render math inside option cards and question boxes
-            ignoredClasses: [],
+            errorColor:   '#c62828',
+            ignoredTags:  ['script','noscript','style','textarea','pre','code']
         });
     }
 
-    // KaTeX scripts are sync so renderMathInElement is available now,
-    // but DOM may still be building — wait for DOMContentLoaded.
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', runKatex);
+        document.addEventListener('DOMContentLoaded', renderKatex);
     } else {
-        // Already interactive or complete
-        runKatex();
+        renderKatex();
     }
-})();
+
+    /* Auto-dismiss flash messages after 5 s */
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.flash-msg').forEach(function (el) {
+            setTimeout(function () {
+                el.style.transition = 'opacity .5s, transform .4s';
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-6px)';
+                setTimeout(function () { el.remove(); }, 500);
+            }, 5000);
+        });
+    });
+
+}());
 </script>
 
-<!-- ═ Child template extra scripts ═ -->
 {% block extra_scripts %}{% endblock %}
 
 </body>

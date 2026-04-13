@@ -9,6 +9,13 @@ class Subject(models.Model):
 
 
 class Question(models.Model):
+    ANSWER_CHOICES = [
+        ('a', 'A'),
+        ('b', 'B'),
+        ('c', 'C'),
+        ('d', 'D'),
+    ]
+
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="questions")
 
     content = models.TextField()
@@ -18,15 +25,14 @@ class Question(models.Model):
     option_c = models.TextField()
     option_d = models.TextField()
 
-    correct_answer = models.CharField(max_length=1)
+    correct_answer = models.CharField(max_length=1, choices=ANSWER_CHOICES)
     solution = models.TextField()
-
 
     difficulty = models.CharField(max_length=10, choices=[
         ('easy', 'Easy'),
         ('medium', 'Medium'),
         ('hard', 'Hard')
-    ], default='medium')
+    ], default='medium', db_index=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 

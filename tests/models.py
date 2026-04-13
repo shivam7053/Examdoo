@@ -8,6 +8,7 @@ User = settings.AUTH_USER_MODEL
 class Test(models.Model):
     title = models.CharField(max_length=255)
     subjects = models.ManyToManyField(Subject)
+    questions = models.ManyToManyField(Question, related_name='tests')
     description = models.TextField()
 
     total_questions = models.IntegerField(default=10)
